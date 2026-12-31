@@ -81,52 +81,40 @@
     /* Scroll reveal */
     .reveal {
       opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-                  transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(16px);
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .reveal.visible {
       opacity: 1;
       transform: translateY(0);
     }
-    .stagger > .reveal:nth-child(1) { transition-delay: 0ms; }
-    .stagger > .reveal:nth-child(2) { transition-delay: 60ms; }
-    .stagger > .reveal:nth-child(3) { transition-delay: 120ms; }
-    .stagger > .reveal:nth-child(4) { transition-delay: 180ms; }
-    .stagger > .reveal:nth-child(5) { transition-delay: 240ms; }
 
-    /* Interactive skill row */
-    .project-row {
+    /* Interactive skill card */
+    .skill-card {
       position: relative;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
       -webkit-tap-highlight-color: transparent;
     }
     @media (hover: hover) {
-      .project-row::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: 12px;
-        opacity: 0;
-        background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(168,85,247,0.03), transparent);
-        transition: opacity 0.25s ease;
-        z-index: -1;
+      .skill-card:hover {
+        border-color: rgba(129, 140, 248, 0.5);
+        background-color: rgba(24, 24, 27, 0.72);
+        transform: translateY(-1px);
       }
-      .project-row:hover::before,
-      .project-row.is-highlighted::before { opacity: 1; }
-      .project-row:hover { padding-left: 1.5rem; }
-      .project-row .arrow-icon {
-        opacity: 0;
-        transform: translate(-2px, 2px);
-        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      .skill-card .arrow-icon {
+        opacity: 0.4;
+        transform: translate(0, 0);
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
       }
-      .project-row:hover .arrow-icon {
+      .skill-card:hover .arrow-icon {
         opacity: 1;
         transform: translate(2px, -2px);
       }
     }
-    .project-row.is-highlighted {
-      border-color: rgba(99, 102, 241, 0.55);
+    .skill-card.is-highlighted {
+      border-color: rgba(99, 102, 241, 0.75);
+      background-color: rgba(99, 102, 241, 0.08);
     }
 
     /* Pulsing status glow */
@@ -138,29 +126,18 @@
       animation: pulse-glow 2.2s ease-in-out infinite;
     }
 
-    /* Shimmer divider */
-    .shimmer-line {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(99,102,241,0.25), transparent);
-      background-size: 200% 100%;
-      animation: shimmer 4s ease-in-out infinite;
-    }
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
     /* Graph edge animation */
     .graph-edge {
       transition: stroke 0.25s ease, stroke-opacity 0.25s ease, stroke-width 0.25s ease;
     }
     .graph-node {
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+      transition: opacity 0.2s ease;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .glow-dot, .shimmer-line { animation: none !important; }
+      .glow-dot { animation: none !important; }
       .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .skill-card:hover { transform: none !important; }
     }
   </style>
 </head>
@@ -170,84 +147,145 @@
   <div id="cursor"></div>
   <div id="cursor-glow"></div>
 
-  <div class="max-w-2xl mx-auto px-5 sm:px-6 py-16 sm:py-24 md:py-28 space-y-16 sm:space-y-24">
-
-    <!-- ═══════════════════════════════════ -->
-    <!-- 1. HERO HEADER                      -->
-    <!-- ═══════════════════════════════════ -->
-    <header class="space-y-6 sm:space-y-7 stagger">
-      <div class="reveal flex flex-wrap items-center gap-2.5">
-        <span id="sync-badge" class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 text-xs font-mono text-emerald-400">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 glow-dot"></span>
-          <span id="sync-text">Connected · xinyuki-sen/Gluttony (main)</span>
-        </span>
+  <!-- ═══════════════════════════════════ -->
+  <!-- 1. STICKY DESKTOP TOP BAR           -->
+  <!-- ═══════════════════════════════════ -->
+  <nav class="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#08090A]/90 backdrop-blur-md">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 rounded-lg border border-indigo-500/30 bg-indigo-500/10 flex items-center justify-center text-indigo-300 font-bold font-mono text-sm shrink-0">
+          G
+        </div>
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="scramble-name"
+                class="text-base sm:text-lg font-bold tracking-tight text-white truncate"
+                data-value="Gluttony">Gluttony</span>
+          <span id="sync-badge" class="hidden sm:inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 text-xs font-mono text-emerald-400">
+            <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 glow-dot"></span>
+            <span id="sync-text">Connected · xinyuki-sen/Gluttony (main)</span>
+          </span>
+        </div>
       </div>
 
-      <div class="reveal space-y-2">
-        <h1 id="scramble-name"
-            class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white leading-tight"
-            data-value="Gluttony">
-          Gluttony
-        </h1>
-        <p class="text-xs sm:text-sm font-mono text-zinc-400">
-          Curated AI Agent Skills Registry • agentskills.io v1 • Rohan Pradhan
-        </p>
-      </div>
+      <!-- Desktop Search + Actions -->
+      <div class="flex items-center gap-2">
+        <div class="hidden md:flex items-center gap-2 px-3 h-10 rounded-lg border border-zinc-800 bg-zinc-900/70 focus-within:border-indigo-500/60 w-56 lg:w-64 transition-colors">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-500 shrink-0"></i>
+          <input id="search-input" type="text" placeholder="Filter skills..." aria-label="Filter skills"
+                 class="bg-transparent text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none w-full"
+                 oninput="handleSearch(this.value)" />
+        </div>
 
-      <div class="reveal">
-        <p class="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-xl">
-          A lean, cross-project collection of modular <code class="font-mono text-indigo-300 text-xs sm:text-sm">SKILL.md</code> workflows. Live-synced with GitHub and mapped by how each skill scaffolds, audits, designs, and ships software.
-        </p>
-      </div>
-
-      <div class="reveal flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
         <button onclick="copyClone(this)"
-                class="hoverable inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900/90 text-xs sm:text-sm text-zinc-100 font-medium hover:border-indigo-500/50 hover:bg-zinc-800 transition-all active:scale-[0.97]">
-          <i data-lucide="terminal" class="w-3.5 h-3.5 text-indigo-400"></i>
-          <span>git clone Gluttony.git</span>
+                class="hoverable inline-flex items-center justify-center gap-2 px-3 h-10 rounded-lg border border-zinc-700 bg-zinc-900/90 text-xs text-zinc-100 font-medium hover:border-indigo-500/50 hover:bg-zinc-800 transition-all active:scale-[0.97]">
+          <i data-lucide="terminal" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i>
+          <span class="hidden sm:inline font-mono">git clone Gluttony.git</span>
+          <span class="sm:hidden">Clone</span>
         </button>
 
         <a href="https://github.com/xinyuki-sen/Gluttony" target="_blank" rel="noreferrer"
-           class="hoverable inline-flex items-center justify-center gap-2 px-3.5 min-h-[44px] rounded-lg border border-zinc-800 bg-zinc-900/50 text-xs sm:text-sm text-zinc-400 hover:text-white hover:border-zinc-700 transition-all active:scale-[0.97]">
-          <i data-lucide="github" class="w-4 h-4"></i>
-          <span>Repository</span>
+           class="hoverable inline-flex items-center justify-center gap-1.5 px-3 h-10 rounded-lg border border-zinc-800 bg-zinc-900/50 text-xs text-zinc-400 hover:text-white hover:border-zinc-700 transition-all active:scale-[0.97]">
+          <i data-lucide="github" class="w-4 h-4 shrink-0"></i>
+          <span class="hidden lg:inline">Repository</span>
         </a>
 
         <button id="refresh-btn" onclick="syncFromGitHub()"
-                class="hoverable inline-flex items-center justify-center gap-2 px-3.5 min-h-[44px] rounded-lg border border-zinc-800 bg-zinc-900/50 text-xs sm:text-sm text-zinc-400 hover:text-white hover:border-zinc-700 transition-all active:scale-[0.97]">
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span>Sync</span>
+                class="hoverable inline-flex items-center justify-center gap-1.5 px-3 h-10 rounded-lg border border-zinc-800 bg-zinc-900/50 text-xs text-zinc-400 hover:text-white hover:border-zinc-700 transition-all active:scale-[0.97]">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i>
+          <span id="refresh-label" class="hidden sm:inline">Sync</span>
         </button>
       </div>
-    </header>
+    </div>
+  </nav>
 
-    <div class="shimmer-line reveal"></div>
+  <!-- ═══════════════════════════════════ -->
+  <!-- MAIN WIDESCREEN WORKSPACE           -->
+  <!-- ═══════════════════════════════════ -->
+  <main class="max-w-[1360px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
 
-    <!-- ═══════════════════════════════════ -->
-    <!-- 2. SKILL CONNECTION GRAPH           -->
-    <!-- ═══════════════════════════════════ -->
-    <section class="space-y-5 sm:space-y-6">
-      <div class="reveal flex items-baseline justify-between border-b border-zinc-800/80 pb-3">
-        <h2 class="text-xs font-mono uppercase tracking-[0.2em] text-zinc-400 font-semibold">
-          Skill Connection Topology
-        </h2>
-        <span class="text-xs font-mono text-zinc-500 tabular-nums" id="edge-count-label">5 Connections</span>
-      </div>
+    <!-- Mobile Sync Status Banner (visible on xs only) -->
+    <div class="sm:hidden flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 text-xs font-mono text-emerald-400">
+      <span id="sync-text-mobile" class="truncate">Connected · main</span>
+    </div>
 
-      <div class="reveal rounded-xl border border-zinc-800/60 bg-zinc-900/30 p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <p class="text-xs text-zinc-400">
-            Click or hover any node to trace dependencies and handoffs.
+    <!-- 2. HERO + TOPOLOGY SPLIT ROW (5 / 7 Columns on Desktop) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+      <!-- Left: Overview + Metrics + Workflow Pipelines -->
+      <div class="reveal lg:col-span-5 rounded-xl border border-zinc-800/70 bg-zinc-900/30 p-5 sm:p-6 flex flex-col justify-between gap-6">
+        <div class="space-y-4">
+          <div class="space-y-1.5">
+            <p class="text-xs font-mono text-zinc-400">
+              Curated AI Agent Skills Registry • agentskills.io v1 • Rohan Pradhan
+            </p>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
+              Modular <code class="font-mono text-indigo-300 text-xl sm:text-2xl">SKILL.md</code> Workflows
+            </h1>
+          </div>
+
+          <p class="text-sm text-zinc-300 leading-relaxed">
+            A lean, cross-project collection of modular workflows. Live-synced with GitHub and mapped by how each skill scaffolds, audits, designs, and ships software.
           </p>
-          <button id="clear-selection-btn" onclick="selectSkill(null)"
-                  class="hidden text-[11px] font-mono text-indigo-300 hover:text-white px-2.5 py-1 rounded border border-indigo-500/30 bg-indigo-500/10 transition">
-            Reset focus
-          </button>
+
+          <!-- Compact Metrics Strip (tabular-nums) -->
+          <div class="grid grid-cols-3 gap-2.5 pt-1">
+            <div class="rounded-lg border border-zinc-800/80 bg-[#08090A]/75 px-3 py-2.5">
+              <div id="stat-skills" class="text-lg font-semibold text-white tabular-nums">4</div>
+              <div class="text-xs font-mono text-zinc-500">Skills</div>
+            </div>
+            <div class="rounded-lg border border-zinc-800/80 bg-[#08090A]/75 px-3 py-2.5">
+              <div id="stat-links" class="text-lg font-semibold text-white tabular-nums">6</div>
+              <div class="text-xs font-mono text-zinc-500">Links</div>
+            </div>
+            <div class="rounded-lg border border-zinc-800/80 bg-[#08090A]/75 px-3 py-2.5">
+              <div class="text-lg font-semibold text-emerald-400 tabular-nums">v1</div>
+              <div class="text-xs font-mono text-zinc-500">Spec</div>
+            </div>
+          </div>
         </div>
 
-        <!-- Interactive SVG Constellation -->
-        <div class="w-full overflow-hidden rounded-lg border border-zinc-800/70 bg-[#08090A]/80">
-          <svg id="skill-graph" viewBox="0 0 640 310" class="w-full h-auto block select-none" role="img" aria-label="Skill dependency and workflow graph">
+        <!-- How They Work Together (Compact Desktop List) -->
+        <div class="border-t border-zinc-800/80 pt-4 space-y-2.5">
+          <div class="text-xs font-mono uppercase tracking-[0.18em] text-zinc-400 font-semibold">
+            How They Work Together
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-3 text-zinc-300">
+              <span><strong class="text-indigo-300 font-mono">1. Authoring</strong> · scaffolds &amp; validates (&lt;200L)</span>
+              <span class="font-mono text-zinc-500 shrink-0">Meta → All</span>
+            </div>
+            <div class="flex items-center justify-between gap-3 text-zinc-300">
+              <span><strong class="text-emerald-300 font-mono">2. Harden</strong> · UI flows + threat audit</span>
+              <span class="font-mono text-zinc-500 shrink-0">Design → Sec</span>
+            </div>
+            <div class="flex items-center justify-between gap-3 text-zinc-300">
+              <span><strong class="text-purple-300 font-mono">3. Ship</strong> · Playwright launch demo</span>
+              <span class="font-mono text-zinc-500 shrink-0">UI+Sec → Media</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Skill Connection Topology -->
+      <div class="reveal lg:col-span-7 rounded-xl border border-zinc-800/70 bg-zinc-900/30 p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-mono uppercase tracking-[0.2em] text-zinc-400 font-semibold">
+              Skill Connection Topology
+            </h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Click or hover any node to trace handoffs and load it in the Inspector.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-mono text-zinc-500 tabular-nums" id="edge-count-label">6 Connections</span>
+            <button id="clear-selection-btn" onclick="selectSkill(null)"
+                    class="hidden text-xs font-mono text-indigo-300 hover:text-white px-2.5 py-1 rounded border border-indigo-500/30 bg-indigo-500/10 transition">
+              Reset focus
+            </button>
+          </div>
+        </div>
+
+        <div class="w-full overflow-hidden rounded-lg border border-zinc-800/80 bg-[#08090A]/85">
+          <svg id="skill-graph" viewBox="0 0 640 270" class="w-full h-auto block select-none" role="img" aria-label="Skill dependency and workflow graph">
             <defs>
               <marker id="arrow-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
                 <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="rgba(161,161,170,0.45)" />
@@ -261,83 +299,59 @@
           </svg>
         </div>
 
-        <!-- Active Connection Readout -->
-        <div id="graph-readout" class="rounded-lg border border-zinc-800/60 bg-zinc-950/60 px-3.5 py-2.5 text-xs font-mono text-zinc-400 flex items-center justify-between gap-3">
+        <div id="graph-readout" class="rounded-lg border border-zinc-800/70 bg-zinc-950/70 px-3.5 py-2.5 text-xs font-mono text-zinc-400 flex items-center justify-between gap-3">
           <span>Select a skill node to inspect its inbound &amp; outbound links.</span>
-          <span class="text-zinc-600 hidden sm:inline">4 nodes · 5 edges</span>
+          <span class="text-zinc-600 hidden sm:inline tabular-nums">4 nodes · 6 edges</span>
         </div>
       </div>
+
     </section>
 
-    <div class="shimmer-line reveal"></div>
+    <!-- 3. DESKTOP MASTER-DETAIL WORKSPACE (2x2 Bento Grid + Sticky Inspector) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-    <!-- ═══════════════════════════════════ -->
-    <!-- 3. SKILLS PRESENT                   -->
-    <!-- ═══════════════════════════════════ -->
-    <section class="space-y-6 sm:space-y-8">
-      <div class="reveal flex items-baseline justify-between border-b border-zinc-800/80 pb-3">
-        <h2 class="text-xs font-mono uppercase tracking-[0.2em] text-zinc-400 font-semibold">
-          Skills Present
-        </h2>
-        <span id="skills-count" class="text-xs font-mono text-zinc-500 tabular-nums">4 Skills</span>
+      <!-- Left/Center: Filters + 2-Column Bento Grid -->
+      <div class="lg:col-span-7 space-y-4">
+        <div class="reveal flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-3">
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-xs font-mono uppercase tracking-[0.2em] text-zinc-400 font-semibold">
+              Skills Present
+            </h2>
+            <span id="skills-count" class="text-xs font-mono text-zinc-500 tabular-nums">4 Skills</span>
+          </div>
+          <div id="category-filters" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Mobile Search Input (visible < md) -->
+        <div class="md:hidden flex items-center gap-2 px-3 h-11 rounded-lg border border-zinc-800 bg-zinc-900/70 focus-within:border-indigo-500/60">
+          <i data-lucide="search" class="w-4 h-4 text-zinc-500 shrink-0"></i>
+          <input id="search-input-mobile" type="text" placeholder="Filter skills..." aria-label="Filter skills"
+                 class="bg-transparent text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none w-full"
+                 oninput="handleSearch(this.value)" />
+        </div>
+
+        <!-- 2-Column Bento Skill Cards -->
+        <div id="skills-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
       </div>
 
-      <!-- Category Filter Chips -->
-      <div id="category-filters" class="reveal flex flex-wrap gap-2"></div>
+      <!-- Right: Sticky Desktop Skill Inspector Pane (visible on lg+) -->
+      <aside class="hidden lg:block lg:col-span-5 lg:sticky lg:top-24 rounded-xl border border-zinc-800/80 bg-[#0D0E11] p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-zinc-800/80 pb-3">
+          <span class="text-xs font-mono uppercase tracking-[0.18em] text-zinc-400 font-semibold">
+            Skill Inspector
+          </span>
+          <span id="inspector-badge" class="text-xs font-mono px-2 py-0.5 rounded border border-indigo-500/25 bg-indigo-500/10 text-indigo-300">
+            Meta / Authoring
+          </span>
+        </div>
 
-      <!-- Skill Cards -->
-      <div id="skills-list" class="space-y-3 stagger"></div>
+        <div id="inspector-content" class="space-y-4"></div>
+      </aside>
+
     </section>
 
-    <div class="shimmer-line reveal"></div>
-
-    <!-- ═══════════════════════════════════ -->
-    <!-- 4. WORKFLOW PIPELINES               -->
-    <!-- ═══════════════════════════════════ -->
-    <section class="space-y-6 sm:space-y-8 stagger">
-      <div class="reveal flex items-baseline justify-between border-b border-zinc-800/80 pb-3">
-        <h2 class="text-xs font-mono uppercase tracking-[0.2em] text-zinc-400 font-semibold">
-          How They Work Together
-        </h2>
-      </div>
-
-      <div class="reveal space-y-4 sm:space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-          <div>
-            <span class="text-sm sm:text-base font-medium text-zinc-200">1. Authoring &amp; Governance</span>
-            <p class="text-xs text-zinc-400">
-              <span class="font-mono text-indigo-300">skill-creator</span> scaffolds, enforces the &lt;200-line budget, and validates every skill in the repo.
-            </p>
-          </div>
-          <span class="text-xs font-mono text-zinc-500 flex-shrink-0">Meta → All</span>
-        </div>
-
-        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-          <div>
-            <span class="text-sm sm:text-base font-medium text-zinc-200">2. Build &amp; Harden Loop</span>
-            <p class="text-xs text-zinc-400">
-              <span class="font-mono text-emerald-300">uxpeak-frontend-design</span> shapes the UI flows, forms, and error recovery; <span class="font-mono text-rose-300">appsec-threat-audit</span> audits auth, rules, and API exposure before launch.
-            </p>
-          </div>
-          <span class="text-xs font-mono text-zinc-500 flex-shrink-0">Design → Security</span>
-        </div>
-
-        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-          <div>
-            <span class="text-sm sm:text-base font-medium text-zinc-200">3. Capture &amp; Ship Loop</span>
-            <p class="text-xs text-zinc-400">
-              Once UI craft and security pass, <span class="font-mono text-purple-300">app-demo-video</span> drives Playwright over the real app UI to produce narrated launch demos.
-            </p>
-          </div>
-          <span class="text-xs font-mono text-zinc-500 flex-shrink-0">Design + Security → Media</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══════════════════════════════════ -->
-    <!-- 5. FOOTER                           -->
-    <!-- ═══════════════════════════════════ -->
-    <footer class="reveal pt-12 sm:pt-16 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-400">
+    <!-- 4. FOOTER -->
+    <footer class="reveal pt-8 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-400">
       <div class="flex items-center gap-5">
         <a href="https://github.com/xinyuki-sen/Gluttony" target="_blank" rel="noreferrer" class="hoverable hover:text-white transition">GitHub Repo</a>
         <a href="https://github.com/xinyuki-sen" target="_blank" rel="noreferrer" class="hoverable hover:text-white transition">@xinyuki-sen</a>
@@ -346,27 +360,27 @@
       <span>Synced from main • Bengaluru, India</span>
     </footer>
 
-  </div>
+  </main>
 
-  <!-- Skill Inspector Modal -->
-  <div id="skill-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" onclick="closeModal(event)">
+  <!-- Mobile / Tablet Skill Inspector Modal (used on screens < lg) -->
+  <div id="skill-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" onclick="closeModal()">
     <div class="w-full max-w-xl rounded-t-2xl sm:rounded-2xl border border-zinc-800 bg-[#0D0E11] p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-start justify-between gap-4 border-b border-zinc-800/80 pb-3">
         <div>
-          <span id="modal-category" class="text-[10px] font-mono uppercase tracking-widest text-indigo-300"></span>
+          <span id="modal-category" class="text-xs font-mono uppercase tracking-widest text-indigo-300"></span>
           <h3 id="modal-title" class="text-lg font-semibold text-white mt-0.5"></h3>
         </div>
-        <button onclick="closeModal()" class="hoverable min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700">
+        <button onclick="closeModal()" aria-label="Close modal" class="hoverable min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <div id="modal-body" class="space-y-4 text-xs sm:text-sm text-zinc-300 leading-relaxed"></div>
       <div class="pt-2 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2">
-        <a id="modal-github-link" href="#" target="_blank" rel="noreferrer" class="hoverable inline-flex items-center gap-2 px-3.5 min-h-[40px] rounded-lg border border-zinc-700 bg-zinc-900 text-xs font-mono text-zinc-200 hover:border-indigo-500/50">
+        <a id="modal-github-link" href="#" target="_blank" rel="noreferrer" class="hoverable inline-flex items-center gap-2 px-3.5 min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 text-xs font-mono text-zinc-200 hover:border-indigo-500/50">
           <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
           <span>Open SKILL.md on GitHub</span>
         </a>
-        <span id="modal-meta" class="text-[11px] font-mono text-zinc-500"></span>
+        <span id="modal-meta" class="text-xs font-mono text-zinc-500"></span>
       </div>
     </div>
   </div>
@@ -376,13 +390,12 @@
     const REPO_NAME = 'Gluttony';
     const REPO_BRANCH = 'main';
 
-    // Known metadata & connection topology (augmented live from GitHub API)
     const SKILL_CATALOG = {
       'skill-creator': {
         category: 'Meta / Authoring',
         accent: 'indigo',
         hex: '#818CF8',
-        pos: { x: 320, y: 58 },
+        pos: { x: 320, y: 46 },
         summary: 'Create, refactor, audit, and benchmark AI agent skills (SKILL.md) under the agentskills.io v1 spec.',
         highlights: [
           'Enforces <500 line max (<200 ideal) and progressive disclosure (references/ & scripts/).',
@@ -394,7 +407,7 @@
         category: 'Design & UI',
         accent: 'emerald',
         hex: '#34D399',
-        pos: { x: 135, y: 175 },
+        pos: { x: 145, y: 140 },
         summary: 'Engineering-ready UI/UX craft for flows, forms, filters, empty/error states, and recovery-first journeys.',
         highlights: [
           'Deferential Rule 0: preserves explicit project Master Design System tokens verbatim.',
@@ -406,7 +419,7 @@
         category: 'Security',
         accent: 'rose',
         hex: '#FB7185',
-        pos: { x: 505, y: 175 },
+        pos: { x: 495, y: 140 },
         summary: 'Evidence-grounded AppSec threat modeling and adversarial verification across frontend, backend, and DB rules.',
         highlights: [
           'Read-only by default; grounds every finding in repo-relative file:line evidence.',
@@ -418,7 +431,7 @@
         category: 'Media & Demos',
         accent: 'purple',
         hex: '#C084FC',
-        pos: { x: 320, y: 262 },
+        pos: { x: 320, y: 224 },
         summary: 'End-to-end product demo video pipeline pairing real UI capture with AI scripting, voiceover, and Remotion + FFmpeg.',
         highlights: [
           'Captures real app UI via Playwright (or OpenScreen/Recordly) — never hallucinated UI.',
@@ -438,7 +451,9 @@
     ];
 
     let activeCategory = 'All';
-    let selectedSkillId = null;
+    let searchQuery = '';
+    let selectedSkillId = 'skill-creator';
+    let syncError = false;
     let skillsState = Object.entries(SKILL_CATALOG).map(([id, meta]) => ({
       id,
       ...meta,
@@ -461,11 +476,17 @@
 
     async function syncFromGitHub() {
       const btn = document.getElementById('refresh-btn');
+      const label = document.getElementById('refresh-label');
       const syncText = document.getElementById('sync-text');
+      const syncTextMobile = document.getElementById('sync-text-mobile');
       const icon = btn.querySelector('i');
+
       btn.disabled = true;
+      syncError = false;
       if (icon) icon.classList.add('animate-spin');
+      if (label) label.textContent = 'Syncing...';
       syncText.textContent = 'Syncing xinyuki-sen/Gluttony...';
+      if (syncTextMobile) syncTextMobile.textContent = 'Syncing main...';
 
       try {
         const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/skills?ref=${REPO_BRANCH}`);
@@ -509,11 +530,21 @@
 
         if (updated.length > 0) {
           skillsState = updated;
+          if (!skillsState.some(s => s.id === selectedSkillId)) {
+            selectedSkillId = skillsState[0].id;
+          }
           syncText.textContent = `Live synced · ${updated.length} skills on main`;
+          if (syncTextMobile) syncTextMobile.textContent = `Live synced · ${updated.length} skills`;
+          if (label) label.textContent = 'Synced ✓';
+          setTimeout(() => { if (label) label.textContent = 'Sync'; }, 1800);
           renderAll();
         }
       } catch (err) {
-        syncText.textContent = `Cached registry · GitHub offline/rate-limited`;
+        syncError = true;
+        syncText.textContent = 'Cached registry · GitHub offline/rate-limited';
+        if (syncTextMobile) syncTextMobile.textContent = 'Cached · Retry sync';
+        if (label) label.textContent = 'Retry';
+        renderInspector();
       } finally {
         btn.disabled = false;
         if (icon) icon.classList.remove('animate-spin');
@@ -524,6 +555,8 @@
       const edgesEl = document.getElementById('graph-edges');
       const nodesEl = document.getElementById('graph-nodes');
       document.getElementById('edge-count-label').textContent = `${CONNECTIONS.length} Connections`;
+      document.getElementById('stat-skills').textContent = skillsState.length;
+      document.getElementById('stat-links').textContent = CONNECTIONS.length;
 
       const nodeMap = Object.fromEntries(skillsState.map(s => [s.id, s]));
 
@@ -534,21 +567,20 @@
         const isActive = selectedSkillId && (edge.from === selectedSkillId || edge.to === selectedSkillId);
         const isDimmed = selectedSkillId && !isActive;
 
-        // Shorten line slightly so arrowheads sit cleanly outside node pills
         const dx = b.pos.x - a.pos.x;
         const dy = b.pos.y - a.pos.y;
         const len = Math.hypot(dx, dy) || 1;
         const ux = dx / len, uy = dy / len;
         const x1 = a.pos.x + ux * 26;
-        const y1 = a.pos.y + uy * 20;
+        const y1 = a.pos.y + uy * 18;
         const x2 = b.pos.x - ux * 28;
-        const y2 = b.pos.y - uy * 22;
+        const y2 = b.pos.y - uy * 20;
 
         return `
           <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
                 class="graph-edge"
                 stroke="${isActive ? '#818CF8' : '#71717A'}"
-                stroke-opacity="${isDimmed ? '0.12' : isActive ? '0.9' : '0.35'}"
+                stroke-opacity="${isDimmed ? '0.14' : isActive ? '0.9' : '0.38'}"
                 stroke-width="${isActive ? '2' : '1.25'}"
                 stroke-dasharray="${edge.from === 'skill-creator' ? '4 3' : 'none'}"
                 marker-end="url(#${isActive ? 'arrow-active' : 'arrow-dim'})" />
@@ -561,17 +593,17 @@
           c => (c.from === selectedSkillId && c.to === skill.id) || (c.to === selectedSkillId && c.from === skill.id)
         );
         const isDimmed = selectedSkillId && !isSelected && !isConnected;
-        const width = Math.max(150, skill.id.length * 7.6 + 28);
+        const width = Math.max(156, skill.id.length * 7.6 + 30);
 
         return `
           <g class="graph-node hoverable cursor-pointer"
-             style="opacity: ${isDimmed ? 0.3 : 1};"
+             style="opacity: ${isDimmed ? 0.32 : 1};"
              onclick="selectSkill('${skill.id}')"
              onmouseenter="hoverNode('${skill.id}')"
              onmouseleave="hoverNode(null)">
-            <rect x="${skill.pos.x - width / 2}" y="${skill.pos.y - 18}"
-                  width="${width}" height="36" rx="10"
-                  fill="${isSelected ? 'rgba(99,102,241,0.18)' : 'rgba(24,24,27,0.92)'}"
+            <rect x="${skill.pos.x - width / 2}" y="${skill.pos.y - 17}"
+                  width="${width}" height="34" rx="9"
+                  fill="${isSelected ? 'rgba(99,102,241,0.2)' : 'rgba(24,24,27,0.94)'}"
                   stroke="${isSelected ? '#818CF8' : isConnected ? skill.hex : 'rgba(63,63,70,0.9)'}"
                   stroke-width="${isSelected ? '1.6' : '1'}" />
             <circle cx="${skill.pos.x - width / 2 + 14}" cy="${skill.pos.y}" r="3.5" fill="${skill.hex}" />
@@ -579,7 +611,7 @@
                   text-anchor="middle"
                   fill="${isSelected ? '#FFFFFF' : '#E4E4E7'}"
                   font-family="JetBrains Mono, monospace"
-                  font-size="11"
+                  font-size="12"
                   font-weight="500">${skill.id}</text>
           </g>
         `;
@@ -610,7 +642,7 @@
       if (incoming.length) parts.push(`← ${incoming.map(c => c.from).join(', ')}`);
 
       readout.innerHTML = `
-        <span class="text-zinc-200"><strong class="text-indigo-300">${targetId}</strong>: ${parts.join('  |  ')}</span>
+        <span class="text-zinc-200 truncate"><strong class="text-indigo-300">${targetId}</strong>: ${parts.join('  |  ')}</span>
       `;
     }
 
@@ -622,6 +654,17 @@
       selectedSkillId = selectedSkillId === id ? null : id;
       renderGraph();
       renderSkills();
+      renderInspector();
+    }
+
+    function handleSkillClick(id) {
+      selectedSkillId = id;
+      renderGraph();
+      renderSkills();
+      renderInspector();
+      if (window.innerWidth < 1024) {
+        openSkillModal(id);
+      }
     }
 
     function renderFilters() {
@@ -635,13 +678,13 @@
         const active = activeCategory === cat;
         return `
           <button onclick="setCategory('${cat}')"
-                  class="hoverable inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg border text-xs font-mono transition-all active:scale-[0.97] ${
+                  class="hoverable inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-lg border text-xs font-mono transition-all active:scale-[0.97] ${
                     active
                       ? 'border-indigo-500/50 bg-indigo-500/15 text-indigo-200'
                       : 'border-zinc-800/80 bg-zinc-900/40 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
                   }">
             <span>${cat}</span>
-            <span class="tabular-nums text-[10px] opacity-70">(${count})</span>
+            <span class="tabular-nums text-xs opacity-70">(${count})</span>
           </button>
         `;
       }).join('');
@@ -653,56 +696,150 @@
       renderSkills();
     }
 
+    function handleSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      const desktopInput = document.getElementById('search-input');
+      const mobileInput = document.getElementById('search-input-mobile');
+      if (desktopInput && desktopInput.value !== val) desktopInput.value = val;
+      if (mobileInput && mobileInput.value !== val) mobileInput.value = val;
+      renderSkills();
+    }
+
+    function clearAllFilters() {
+      activeCategory = 'All';
+      handleSearch('');
+      renderFilters();
+      renderSkills();
+    }
+
+    function getBadgeClass(accent) {
+      return accent === 'emerald'
+        ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
+        : accent === 'rose'
+        ? 'bg-rose-500/10 text-rose-300 border-rose-500/25'
+        : accent === 'purple'
+        ? 'bg-purple-500/10 text-purple-300 border-purple-500/25'
+        : 'bg-indigo-500/10 text-indigo-300 border-indigo-500/25';
+    }
+
     function renderSkills() {
       const list = document.getElementById('skills-list');
-      const filtered = activeCategory === 'All'
-        ? skillsState
-        : skillsState.filter(s => s.category === activeCategory);
+      const filtered = skillsState.filter(s => {
+        const matchesCat = activeCategory === 'All' || s.category === activeCategory;
+        const matchesQuery = !searchQuery
+          || s.id.toLowerCase().includes(searchQuery)
+          || s.summary.toLowerCase().includes(searchQuery)
+          || s.category.toLowerCase().includes(searchQuery);
+        return matchesCat && matchesQuery;
+      });
 
       document.getElementById('skills-count').textContent = `${filtered.length} Skill${filtered.length === 1 ? '' : 's'}`;
 
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="md:col-span-2 rounded-xl border border-zinc-800/70 bg-zinc-900/30 p-8 text-center space-y-3">
+            <p class="text-sm text-zinc-300">No skills match your current filter${searchQuery ? ` ("${escapeHtml(searchQuery)}")` : ''}.</p>
+            <button onclick="clearAllFilters()" class="hoverable inline-flex items-center gap-2 px-4 min-h-[40px] rounded-lg border border-indigo-500/40 bg-indigo-500/15 text-xs font-mono text-indigo-200 hover:bg-indigo-500/25 transition">
+              Clear filters
+            </button>
+          </div>
+        `;
+        return;
+      }
+
       list.innerHTML = filtered.map(skill => {
         const isHighlighted = selectedSkillId === skill.id;
-        const related = CONNECTIONS
-          .filter(c => c.from === skill.id || c.to === skill.id)
-          .map(c => c.from === skill.id ? `→ ${c.to}` : `← ${c.from}`);
-
-        const badgeClass = skill.accent === 'emerald'
-          ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
-          : skill.accent === 'rose'
-          ? 'bg-rose-500/10 text-rose-300 border-rose-500/20'
-          : skill.accent === 'purple'
-          ? 'bg-purple-500/10 text-purple-300 border-purple-500/20'
-          : 'bg-indigo-500/10 text-indigo-300 border-indigo-500/20';
+        const badgeClass = getBadgeClass(skill.accent);
 
         return `
-          <article class="project-row reveal visible rounded-xl border border-zinc-800/60 bg-zinc-900/30 p-4 sm:p-5 ${isHighlighted ? 'is-highlighted' : ''}">
-            <div onclick="openSkillModal('${skill.id}')" class="hoverable cursor-pointer block space-y-2.5">
-              <div class="flex flex-wrap items-start justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full" style="background:${skill.hex}"></span>
-                  <h3 class="text-base sm:text-lg font-semibold text-white">${skill.id}</h3>
-                  <i data-lucide="arrow-up-right" class="arrow-icon w-4 h-4 text-indigo-400"></i>
+          <article onclick="handleSkillClick('${skill.id}')"
+                   class="skill-card hoverable cursor-pointer rounded-xl border border-zinc-800/70 bg-zinc-900/35 p-4 sm:p-5 flex flex-col justify-between gap-3 ${isHighlighted ? 'is-highlighted' : ''}">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background:${skill.hex}"></span>
+                  <h3 class="text-sm sm:text-base font-semibold text-white truncate">${skill.id}</h3>
+                  <i data-lucide="arrow-up-right" class="arrow-icon w-3.5 h-3.5 text-indigo-400 shrink-0"></i>
                 </div>
-                <div class="flex flex-wrap gap-1.5">
-                  <span class="text-[10px] font-mono px-2 py-0.5 rounded border ${badgeClass}">${skill.category}</span>
-                  ${skill.lines ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 tabular-nums">${skill.lines} lines</span>` : ''}
-                </div>
+                <span class="text-xs font-mono px-2 py-0.5 rounded border shrink-0 tabular-nums ${badgeClass}">
+                  ${skill.lines ? `${skill.lines}L` : skill.category}
+                </span>
               </div>
 
-              <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">${skill.summary}</p>
+              <p class="text-xs text-zinc-400 leading-relaxed line-clamp-3">${skill.summary}</p>
+            </div>
 
-              <ul class="text-[11px] sm:text-xs text-zinc-400 space-y-1 pt-0.5 list-disc list-inside">
-                ${skill.highlights.map(h => `<li>${h}</li>`).join('')}
-              </ul>
-
-              <div class="pt-1.5 flex flex-wrap gap-1.5">
-                ${related.map(r => `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400">${r}</span>`).join('')}
-              </div>
+            <div class="pt-2.5 border-t border-zinc-800/60 flex items-center justify-between text-xs font-mono text-zinc-500">
+              <span>${skill.category}</span>
+              <span class="${isHighlighted ? 'text-indigo-300' : 'text-zinc-400'}">${isHighlighted ? 'Inspecting ●' : 'Inspect →'}</span>
             </div>
           </article>
         `;
       }).join('');
+
+      lucide.createIcons();
+      bindHoverCursor();
+    }
+
+    function renderInspector() {
+      const container = document.getElementById('inspector-content');
+      const badge = document.getElementById('inspector-badge');
+      const skill = skillsState.find(s => s.id === selectedSkillId) || skillsState[0];
+      if (!skill) return;
+
+      badge.textContent = skill.category;
+      badge.className = `text-xs font-mono px-2 py-0.5 rounded border ${getBadgeClass(skill.accent)}`;
+
+      const outbound = CONNECTIONS.filter(c => c.from === skill.id);
+      const inbound = CONNECTIONS.filter(c => c.to === skill.id);
+
+      const previewHtml = skill.rawMarkdown
+        ? `<pre class="p-3 rounded-lg bg-black/70 border border-zinc-800 text-xs font-mono text-zinc-300 overflow-x-auto max-h-60 leading-relaxed">${escapeHtml(skill.rawMarkdown.slice(0, 1400))}${skill.rawMarkdown.length > 1400 ? '\n...' : ''}</pre>`
+        : `<div class="p-3.5 rounded-lg bg-black/50 border border-zinc-800/80 text-xs text-zinc-400 flex items-center justify-between gap-3">
+             <span>${syncError ? 'GitHub raw preview unavailable (offline or rate-limited).' : 'Loading SKILL.md preview from GitHub...'}</span>
+             ${syncError ? '<button onclick="syncFromGitHub()" class="hoverable shrink-0 px-2.5 py-1 rounded border border-indigo-500/40 bg-indigo-500/15 text-indigo-200 font-mono">Retry</button>' : ''}
+           </div>`;
+
+      container.innerHTML = `
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${skill.hex}"></span>
+            <h3 class="text-lg font-semibold text-white">${skill.id}</h3>
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${skill.summary}</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-mono uppercase tracking-wider text-zinc-500">Key Rules</div>
+          <ul class="text-xs text-zinc-400 space-y-1 list-disc list-inside leading-relaxed">
+            ${skill.highlights.map(h => `<li>${h}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-mono uppercase tracking-wider text-zinc-500">Connections</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${outbound.map(c => `<button onclick="selectSkill('${c.to}')" class="hoverable text-xs font-mono px-2 py-1 rounded bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 hover:bg-indigo-500/20 transition">→ ${c.to}</button>`).join('')}
+            ${inbound.map(c => `<button onclick="selectSkill('${c.from}')" class="hoverable text-xs font-mono px-2 py-1 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 hover:bg-emerald-500/20 transition">← ${c.from}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-mono text-zinc-500">
+            <span class="uppercase tracking-wider">SKILL.md Preview</span>
+            <span class="tabular-nums">${skill.lines ? `${skill.lines} lines` : 'agentskills.io v1'}</span>
+          </div>
+          ${previewHtml}
+        </div>
+
+        <div class="pt-1">
+          <a href="${skill.githubUrl}" target="_blank" rel="noreferrer"
+             class="hoverable inline-flex items-center justify-center gap-2 px-4 min-h-[42px] rounded-lg border border-zinc-700 bg-zinc-900 text-xs font-mono text-zinc-200 hover:border-indigo-500/50 transition w-full">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span>Open SKILL.md on GitHub</span>
+          </a>
+        </div>
+      `;
 
       lucide.createIcons();
       bindHoverCursor();
@@ -722,14 +859,14 @@
       document.getElementById('modal-body').innerHTML = `
         <p class="text-zinc-300">${skill.summary}</p>
         <div class="space-y-1.5">
-          <div class="text-[11px] font-mono uppercase tracking-wider text-zinc-500">Connections</div>
+          <div class="text-xs font-mono uppercase tracking-wider text-zinc-500">Connections</div>
           ${outbound.map(c => `<div class="text-xs font-mono text-indigo-300">→ ${c.to} <span class="text-zinc-500">(${c.label})</span></div>`).join('')}
           ${inbound.map(c => `<div class="text-xs font-mono text-emerald-300">← ${c.from} <span class="text-zinc-500">(${c.label})</span></div>`).join('')}
         </div>
         ${skill.rawMarkdown ? `
           <div class="space-y-1.5">
-            <div class="text-[11px] font-mono uppercase tracking-wider text-zinc-500">SKILL.md Preview</div>
-            <pre class="p-3 rounded-lg bg-black/60 border border-zinc-800 text-[11px] font-mono text-zinc-300 overflow-x-auto max-h-56">${escapeHtml(skill.rawMarkdown.slice(0, 1200))}${skill.rawMarkdown.length > 1200 ? '\n...' : ''}</pre>
+            <div class="text-xs font-mono uppercase tracking-wider text-zinc-500">SKILL.md Preview</div>
+            <pre class="p-3 rounded-lg bg-black/60 border border-zinc-800 text-xs font-mono text-zinc-300 overflow-x-auto max-h-56">${escapeHtml(skill.rawMarkdown.slice(0, 1200))}${skill.rawMarkdown.length > 1200 ? '\n...' : ''}</pre>
           </div>
         ` : ''}
       `;
@@ -746,6 +883,10 @@
       modal.classList.remove('flex');
     }
 
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
     function escapeHtml(str) {
       return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
@@ -754,7 +895,7 @@
       navigator.clipboard.writeText(`git clone https://github.com/${REPO_OWNER}/${REPO_NAME}.git`);
       const span = btn.querySelector('span');
       const original = span.innerText;
-      span.innerText = 'Copied clone command ✓';
+      span.innerText = 'Copied ✓';
       btn.style.borderColor = 'rgba(52, 211, 153, 0.5)';
       btn.style.color = '#6EE7B7';
       setTimeout(() => {
@@ -768,6 +909,7 @@
       renderGraph();
       renderFilters();
       renderSkills();
+      renderInspector();
     }
 
     // Touch Detection & Cursor Logic
@@ -806,7 +948,7 @@
       entries.forEach(entry => {
         if (entry.isIntersecting) entry.target.classList.add('visible');
       });
-    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+    }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
     // Name Scramble Effect (Desktop only)

@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Gluttony — Agent Skills Registry</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Menlo', 'Consolas', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+    body {
+      background: #08090A;
+      color: #E4E4E7;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    ::selection {
+      background: rgba(99, 102, 241, 0.25);
+      color: #fff;
+    }
+
+    /* Desktop-only custom cursor */
+    @media (pointer: fine) {
+      * { cursor: none !important; }
+      #cursor {
+        position: fixed; top: 0; left: 0;
+        width: 14px; height: 14px;
+        border: 1.5px solid rgba(255,255,255,0.6);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        transition: width 0.15s ease, height 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+        transform: translate(-50%, -50%);
+      }
+      #cursor.hovering {
+        width: 44px; height: 44px;
+        border-color: rgba(99, 102, 241, 0.7);
+        background: rgba(99, 102, 241, 0.08);
+      }
+      #cursor-glow {
+        position: fixed; top: 0; left: 0;
+        width: 380px; height: 380px;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: -1;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.08) 0%, transparent 70%);
+        transform: translate(-50%, -50%);
+      }
+    }
+
+    @media (pointer: coarse) {
+      #cursor, #cursor-glow { display: none !important; }
+    }
+
+    /* Subtle dot grid pattern */
+    .dot-grid {
+      background-image: radial-gradient(circle, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .stagger > .reveal:nth-child(1) { transition-delay: 0ms; }
+    .stagger > .reveal:nth-child(2) { transition-delay: 60ms; }
+    .stagger > .reveal:nth-child(3) { transition-delay: 120ms; }
+    .stagger > .reveal:nth-child(4) { transition-delay: 180ms; }
+    .stagger > .reveal:nth-child(5) { transition-delay: 240ms; }
+
+    /* Interactive skill row */
+    .project-row {
+      position: relative;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      -webkit-tap-highlight-color: transparent;
+    }
+    @media (hover: hover) {
+      .project-row::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 12px;
+        opacity: 0;
+        background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(168,85,247,0.03), transparent);
+        transition: opacity 0.25s ease;
+        z-index: -1;
+      }
+      .project-row:hover::before,
+      .project-row.is-highlighted::before { opacity: 1; }
+      .project-row:hover { padding-left: 1.5rem; }
+      .project-row .arrow-icon {
+        opacity: 0;
+        transform: translate(-2px, 2px);
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .project-row:hover .arrow-icon {
+        opacity: 1;
+        transform: translate(2px, -2px);
+      }
+    }
+    .project-row.is-highlighted {
+      border-color: rgba(99, 102, 241, 0.55);
+    }
+
+    /* Pulsing status glow */
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 4px 1px rgba(52, 211, 153, 0.4); }
+      50% { box-shadow: 0 0 12px 3px rgba(52, 211, 153, 0.75); }
+    }
+    .glow-dot {
+      animation: pulse-glow 2.2s ease-in-out infinite;
+    }
+
+    /* Shimmer divider */
+    .shimmer-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(99,102,241,0.25), transparent);
+      background-size: 200% 100%;
+      animation: shimmer 4s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Graph edge animation */
+    .graph-edge {
+      transition: stroke 0.25s ease, stroke-opacity 0.25s ease, stroke-width 0.25s ease;
+    }
+    .graph-node {
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .glow-dot, .shimmer-line { animation: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body class="dot-grid min-h-screen">
+
+  <!-- Desktop Cursor elements -->
+  <div id="cursor"></div>
+  <div id="cursor-glow"></div>
+
+  <div class="max-w-2xl mx-auto px-5 sm:px-6 py-16 sm:py-24 md:py-28 space-y-16 sm:space-y-24">
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- 1. HERO HEADER                      -->
+    <!-- ═══════════════════════════════════ -->
+    <header class="space-y-6 sm:space-y-7 stagger">
+      <div class="reveal flex flex-wrap items-center gap-2.5">
+        <span id="sync-badge" class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 text-xs font-mono text-emerald-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 glow-dot"></span>
+          <span id="sync-text">Connected · xinyuki-sen/Gluttony (main)</span>
+        </span>
+      </div>
+
+      <div class="reveal space-y-2">
+        <h1 id="scramble-name"
+            class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white leading-tight"
+            data-value="Gluttony">
+          Gluttony
+        </h1>
+        <p class="text-xs sm:text-sm font-mono text-zinc-400">
+          Curated AI Agent Skills Registry • agentskills.io v1 • Rohan Pradhan
+        </p>
+      </div>
+
+      <div class="reveal">
+        <p class="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-xl">
+          A lean, cross-project collection of modular <code class="font-mono text-indigo-300 text-xs sm:text-sm">SKILL.md</code> workflows. Live-synced with GitHub and mapped by how each skill scaffolds, audits, designs, and ships software.
+        </p>
+      </div>
+
+      <div class="reveal flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+        <button onclick="copyClone(this)"
+                class="hoverable inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900/90 text-xs sm:text-sm text-zinc-100 font-medium hover:border-indigo-500/50 hover:bg-zinc-800 transition-all active:scale-[0.97]">
+          <i data-lucide="terminal" class="w-3.5 h-3.5 text-indigo-400"></i>
+          <span>git clone Gluttony.git</span>
+        </button>
+
+        <a href="https://github.com/xinyuki-sen/Gluttony" target="_blank" rel="noreferrer"
+           class="hoverable inline-flex items-center justify-center gap-2 px-3.5 min-h-[44px] rounded-lg border border-zinc-800 bg-zinc-900/50 text-xs sm:text-sm text-zinc-400 hover:text-white hover:border-zinc-700 transition-all active:scale-[0.97]">
+          <i data-lucide="github" class="w-4 h-4"></i>
+          <span>Repository</span>
+        </a>
+
+        <button id="refresh-btn" onclick="syncFromGitHub()"
+                class="hoverable inline-flex items-center justify-center gap-2 px-3.5 min-h-[44px] rounded-lg border border-zinc-800 bg-zinc-900/50 text-xs sm:text-sm text-zinc-400 hover:text-white hover:border-zinc-700 transition-all active:scale-[0.97]">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Sync</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="shimmer-line reveal"></div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- 2. SKILL CONNECTION GRAPH           -->
+    <!-- ═══════════════════════════════════ -->
+    <section class="space-y-5 sm:space-y-6">
+      <div class="reveal flex items-baseline justify-between border-b border-zinc-800/80 pb-3">
+        <h2 class="text-xs font-mono uppercase tracking-[0.2em] text-zinc-400 font-semibold">
+          Skill Connection Topology
+        </h2>
+        <span class="text-xs font-mono text-zinc-500 tabular-nums" id="edge-count-label">5 Connections</span>
+      </div>
+
+      <div class="reveal rounded-xl border border-zinc-800/60 bg-zinc-900/30 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs text-zinc-400">
+            Click or hover any node to trace dependencies and handoffs.
+          </p>
+          <button id="clear-selection-btn" onclick="selectSkill(null)"
+                  class="hidden text-[11px] font-mono text-indigo-300 hover:text-white px-2.5 py-1 rounded border border-indigo-500/30 bg-indigo-500/10 transition">
+            Reset focus
+          </button>
+        </div>
+
+        <!-- Interactive SVG Constellation -->
+        <div class="w-full overflow-hidden rounded-lg border border-zinc-800/70 bg-[#08090A]/80">
+          <svg id="skill-graph" viewBox="0 0 640 310" class="w-full h-auto block select-none" role="img" aria-label="Skill dependency and workflow graph">
+            <defs>
+              <marker id="arrow-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="rgba(161,161,170,0.45)" />
+              </marker>
+              <marker id="arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#818CF8" />
+              </marker>
+            </defs>
+            <g id="graph-edges"></g>
+            <g id="graph-nodes"></g>
+          </svg>
+        </div>
+
+        <!-- Active Connection Readout -->
+        <div id="graph-readout" class="rounded-lg border border-zinc-800/60 bg-zinc-950/60 px-3.5 py-2.5 text-xs font-mono text-zinc-400 flex items-center justify-between gap-3">
+          <span>Select a skill node to inspect its inbound &amp; outbound links.</span>
+          <span class="text-zinc-600 hidden sm:inline">4 nodes · 5 edges</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="shimmer-line reveal"></div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- 3. SKILLS PRESENT                   -->
+    <!-- ═══════════════════════════════════ -->
+    <section class="space-y-6 sm:space-y-8">
+      <div class="reveal flex items-baseline justify-between border-b border-zinc-800/80 pb-3">
+        <h2 class="text-xs font-mono uppercase tracking-[0.2em] text-zinc-400 font-semibold">
+          Skills Present
+        </h2>
+        <span id="skills-count" class="text-xs font-mono text-zinc-500 tabular-nums">4 Skills</span>
+      </div>
+
+      <!-- Category Filter Chips -->
+      <div id="category-filters" class="reveal flex flex-wrap gap-2"></div>
+
+      <!-- Skill Cards -->
+      <div id="skills-list" class="space-y-3 stagger"></div>
+    </section>
+
+    <div class="shimmer-line reveal"></div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- 4. WORKFLOW PIPELINES               -->
+    <!-- ═══════════════════════════════════ -->
+    <section class="space-y-6 sm:space-y-8 stagger">
+      <div class="reveal flex items-baseline justify-between border-b border-zinc-800/80 pb-3">
+        <h2 class="text-xs font-mono uppercase tracking-[0.2em] text-zinc-400 font-semibold">
+          How They Work Together
+        </h2>
+      </div>
+
+      <div class="reveal space-y-4 sm:space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div>
+            <span class="text-sm sm:text-base font-medium text-zinc-200">1. Authoring &amp; Governance</span>
+            <p class="text-xs text-zinc-400">
+              <span class="font-mono text-indigo-300">skill-creator</span> scaffolds, enforces the &lt;200-line budget, and validates every skill in the repo.
+            </p>
+          </div>
+          <span class="text-xs font-mono text-zinc-500 flex-shrink-0">Meta → All</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div>
+            <span class="text-sm sm:text-base font-medium text-zinc-200">2. Build &amp; Harden Loop</span>
+            <p class="text-xs text-zinc-400">
+              <span class="font-mono text-emerald-300">uxpeak-frontend-design</span> shapes the UI flows, forms, and error recovery; <span class="font-mono text-rose-300">appsec-threat-audit</span> audits auth, rules, and API exposure before launch.
+            </p>
+          </div>
+          <span class="text-xs font-mono text-zinc-500 flex-shrink-0">Design → Security</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div>
+            <span class="text-sm sm:text-base font-medium text-zinc-200">3. Capture &amp; Ship Loop</span>
+            <p class="text-xs text-zinc-400">
+              Once UI craft and security pass, <span class="font-mono text-purple-300">app-demo-video</span> drives Playwright over the real app UI to produce narrated launch demos.
+            </p>
+          </div>
+          <span class="text-xs font-mono text-zinc-500 flex-shrink-0">Design + Security → Media</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- 5. FOOTER                           -->
+    <!-- ═══════════════════════════════════ -->
+    <footer class="reveal pt-12 sm:pt-16 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-400">
+      <div class="flex items-center gap-5">
+        <a href="https://github.com/xinyuki-sen/Gluttony" target="_blank" rel="noreferrer" class="hoverable hover:text-white transition">GitHub Repo</a>
+        <a href="https://github.com/xinyuki-sen" target="_blank" rel="noreferrer" class="hoverable hover:text-white transition">@xinyuki-sen</a>
+        <a href="https://www.linkedin.com/in/xinyuki" target="_blank" rel="noreferrer" class="hoverable hover:text-white transition">LinkedIn</a>
+      </div>
+      <span>Synced from main • Bengaluru, India</span>
+    </footer>
+
+  </div>
+
+  <!-- Skill Inspector Modal -->
+  <div id="skill-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" onclick="closeModal(event)">
+    <div class="w-full max-w-xl rounded-t-2xl sm:rounded-2xl border border-zinc-800 bg-[#0D0E11] p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-4 border-b border-zinc-800/80 pb-3">
+        <div>
+          <span id="modal-category" class="text-[10px] font-mono uppercase tracking-widest text-indigo-300"></span>
+          <h3 id="modal-title" class="text-lg font-semibold text-white mt-0.5"></h3>
+        </div>
+        <button onclick="closeModal()" class="hoverable min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="space-y-4 text-xs sm:text-sm text-zinc-300 leading-relaxed"></div>
+      <div class="pt-2 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2">
+        <a id="modal-github-link" href="#" target="_blank" rel="noreferrer" class="hoverable inline-flex items-center gap-2 px-3.5 min-h-[40px] rounded-lg border border-zinc-700 bg-zinc-900 text-xs font-mono text-zinc-200 hover:border-indigo-500/50">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span>Open SKILL.md on GitHub</span>
+        </a>
+        <span id="modal-meta" class="text-[11px] font-mono text-zinc-500"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const REPO_OWNER = 'xinyuki-sen';
+    const REPO_NAME = 'Gluttony';
+    const REPO_BRANCH = 'main';
+
+    // Known metadata & connection topology (augmented live from GitHub API)
+    const SKILL_CATALOG = {
+      'skill-creator': {
+        category: 'Meta / Authoring',
+        accent: 'indigo',
+        hex: '#818CF8',
+        pos: { x: 320, y: 58 },
+        summary: 'Create, refactor, audit, and benchmark AI agent skills (SKILL.md) under the agentskills.io v1 spec.',
+        highlights: [
+          'Enforces <500 line max (<200 ideal) and progressive disclosure (references/ & scripts/).',
+          'Includes validate_skill.py for automated frontmatter, naming, and link checks.'
+        ],
+        githubUrl: `https://github.com/${REPO_OWNER}/${REPO_NAME}/blob/${REPO_BRANCH}/skills/skill-creator/SKILL.md`
+      },
+      'uxpeak-frontend-design': {
+        category: 'Design & UI',
+        accent: 'emerald',
+        hex: '#34D399',
+        pos: { x: 135, y: 175 },
+        summary: 'Engineering-ready UI/UX craft for flows, forms, filters, empty/error states, and recovery-first journeys.',
+        highlights: [
+          'Deferential Rule 0: preserves explicit project Master Design System tokens verbatim.',
+          'Eliminates design theater with latency thresholds, 4-state buttons, and zero dead ends.'
+        ],
+        githubUrl: `https://github.com/${REPO_OWNER}/${REPO_NAME}/blob/${REPO_BRANCH}/skills/uxpeak-frontend-design/SKILL.md`
+      },
+      'appsec-threat-audit': {
+        category: 'Security',
+        accent: 'rose',
+        hex: '#FB7185',
+        pos: { x: 505, y: 175 },
+        summary: 'Evidence-grounded AppSec threat modeling and adversarial verification across frontend, backend, and DB rules.',
+        highlights: [
+          'Read-only by default; grounds every finding in repo-relative file:line evidence.',
+          'Covers auth/RLS/Firebase rules, API keys, and automated-attacker surfaces.'
+        ],
+        githubUrl: `https://github.com/${REPO_OWNER}/${REPO_NAME}/blob/${REPO_BRANCH}/skills/appsec-threat-audit/SKILL.md`
+      },
+      'app-demo-video': {
+        category: 'Media & Demos',
+        accent: 'purple',
+        hex: '#C084FC',
+        pos: { x: 320, y: 262 },
+        summary: 'End-to-end product demo video pipeline pairing real UI capture with AI scripting, voiceover, and Remotion + FFmpeg.',
+        highlights: [
+          'Captures real app UI via Playwright (or OpenScreen/Recordly) — never hallucinated UI.',
+          'Plans storyboard.json from project routes, screens, and user guides.'
+        ],
+        githubUrl: `https://github.com/${REPO_OWNER}/${REPO_NAME}/blob/${REPO_BRANCH}/skills/app-demo-video/SKILL.md`
+      }
+    };
+
+    const CONNECTIONS = [
+      { from: 'skill-creator', to: 'uxpeak-frontend-design', label: 'validates spec & budget' },
+      { from: 'skill-creator', to: 'appsec-threat-audit', label: 'validates spec & budget' },
+      { from: 'skill-creator', to: 'app-demo-video', label: 'validates spec & budget' },
+      { from: 'uxpeak-frontend-design', to: 'appsec-threat-audit', label: 'UI flows audited for auth/forms' },
+      { from: 'uxpeak-frontend-design', to: 'app-demo-video', label: 'polished UI captured in demos' },
+      { from: 'appsec-threat-audit', to: 'app-demo-video', label: 'verified safe before launch demo' }
+    ];
+
+    let activeCategory = 'All';
+    let selectedSkillId = null;
+    let skillsState = Object.entries(SKILL_CATALOG).map(([id, meta]) => ({
+      id,
+      ...meta,
+      lines: null,
+      rawMarkdown: null
+    }));
+
+    function parseFrontmatter(md) {
+      const match = md.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+      if (!match) return {};
+      const block = match[1];
+      const nameMatch = block.match(/^name:\s*(.+)$/m);
+      const descMatch = block.match(/^description:\s*>-?\r?\n([\s\S]*?)(?=\r?\n[a-z]+:|\s*$)/m)
+        || block.match(/^description:\s*(.+)$/m);
+      return {
+        name: nameMatch ? nameMatch[1].trim() : null,
+        description: descMatch ? descMatch[1].replace(/\r?\n\s*/g, ' ').trim() : null
+      };
+    }
+
+    async function syncFromGitHub() {
+      const btn = document.getElementById('refresh-btn');
+      const syncText = document.getElementById('sync-text');
+      const icon = btn.querySelector('i');
+      btn.disabled = true;
+      if (icon) icon.classList.add('animate-spin');
+      syncText.textContent = 'Syncing xinyuki-sen/Gluttony...';
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/skills?ref=${REPO_BRANCH}`);
+        if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+        const entries = await res.json();
+        const dirs = entries.filter(e => e.type === 'dir');
+
+        const updated = await Promise.all(dirs.map(async (dir, idx) => {
+          const id = dir.name;
+          const known = SKILL_CATALOG[id] || {
+            category: 'Uncategorized',
+            accent: 'indigo',
+            hex: '#818CF8',
+            pos: { x: 140 + (idx % 3) * 180, y: 120 + Math.floor(idx / 3) * 110 },
+            summary: 'Skill synced dynamically from GitHub.',
+            highlights: ['Discovered via GitHub repository contents API.'],
+            githubUrl: dir.html_url
+          };
+
+          let lines = null;
+          let rawMarkdown = null;
+          let parsedDesc = null;
+          try {
+            const rawRes = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${REPO_BRANCH}/skills/${id}/SKILL.md`);
+            if (rawRes.ok) {
+              rawMarkdown = await rawRes.text();
+              lines = rawMarkdown.split(/\r?\n/).length;
+              const fm = parseFrontmatter(rawMarkdown);
+              parsedDesc = fm.description;
+            }
+          } catch (_) {}
+
+          return {
+            id,
+            ...known,
+            summary: parsedDesc || known.summary,
+            lines,
+            rawMarkdown
+          };
+        }));
+
+        if (updated.length > 0) {
+          skillsState = updated;
+          syncText.textContent = `Live synced · ${updated.length} skills on main`;
+          renderAll();
+        }
+      } catch (err) {
+        syncText.textContent = `Cached registry · GitHub offline/rate-limited`;
+      } finally {
+        btn.disabled = false;
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    function renderGraph() {
+      const edgesEl = document.getElementById('graph-edges');
+      const nodesEl = document.getElementById('graph-nodes');
+      document.getElementById('edge-count-label').textContent = `${CONNECTIONS.length} Connections`;
+
+      const nodeMap = Object.fromEntries(skillsState.map(s => [s.id, s]));
+
+      edgesEl.innerHTML = CONNECTIONS.map(edge => {
+        const a = nodeMap[edge.from];
+        const b = nodeMap[edge.to];
+        if (!a || !b) return '';
+        const isActive = selectedSkillId && (edge.from === selectedSkillId || edge.to === selectedSkillId);
+        const isDimmed = selectedSkillId && !isActive;
+
+        // Shorten line slightly so arrowheads sit cleanly outside node pills
+        const dx = b.pos.x - a.pos.x;
+        const dy = b.pos.y - a.pos.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len, uy = dy / len;
+        const x1 = a.pos.x + ux * 26;
+        const y1 = a.pos.y + uy * 20;
+        const x2 = b.pos.x - ux * 28;
+        const y2 = b.pos.y - uy * 22;
+
+        return `
+          <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+                class="graph-edge"
+                stroke="${isActive ? '#818CF8' : '#71717A'}"
+                stroke-opacity="${isDimmed ? '0.12' : isActive ? '0.9' : '0.35'}"
+                stroke-width="${isActive ? '2' : '1.25'}"
+                stroke-dasharray="${edge.from === 'skill-creator' ? '4 3' : 'none'}"
+                marker-end="url(#${isActive ? 'arrow-active' : 'arrow-dim'})" />
+        `;
+      }).join('');
+
+      nodesEl.innerHTML = skillsState.map(skill => {
+        const isSelected = selectedSkillId === skill.id;
+        const isConnected = selectedSkillId && CONNECTIONS.some(
+          c => (c.from === selectedSkillId && c.to === skill.id) || (c.to === selectedSkillId && c.from === skill.id)
+        );
+        const isDimmed = selectedSkillId && !isSelected && !isConnected;
+        const width = Math.max(150, skill.id.length * 7.6 + 28);
+
+        return `
+          <g class="graph-node hoverable cursor-pointer"
+             style="opacity: ${isDimmed ? 0.3 : 1};"
+             onclick="selectSkill('${skill.id}')"
+             onmouseenter="hoverNode('${skill.id}')"
+             onmouseleave="hoverNode(null)">
+            <rect x="${skill.pos.x - width / 2}" y="${skill.pos.y - 18}"
+                  width="${width}" height="36" rx="10"
+                  fill="${isSelected ? 'rgba(99,102,241,0.18)' : 'rgba(24,24,27,0.92)'}"
+                  stroke="${isSelected ? '#818CF8' : isConnected ? skill.hex : 'rgba(63,63,70,0.9)'}"
+                  stroke-width="${isSelected ? '1.6' : '1'}" />
+            <circle cx="${skill.pos.x - width / 2 + 14}" cy="${skill.pos.y}" r="3.5" fill="${skill.hex}" />
+            <text x="${skill.pos.x + 6}" y="${skill.pos.y + 4}"
+                  text-anchor="middle"
+                  fill="${isSelected ? '#FFFFFF' : '#E4E4E7'}"
+                  font-family="JetBrains Mono, monospace"
+                  font-size="11"
+                  font-weight="500">${skill.id}</text>
+          </g>
+        `;
+      }).join('');
+
+      updateReadout();
+    }
+
+    function updateReadout(hoverId = null) {
+      const targetId = hoverId || selectedSkillId;
+      const readout = document.getElementById('graph-readout');
+      const resetBtn = document.getElementById('clear-selection-btn');
+
+      resetBtn.classList.toggle('hidden', !selectedSkillId);
+
+      if (!targetId) {
+        readout.innerHTML = `
+          <span>Select a skill node to inspect its inbound &amp; outbound links.</span>
+          <span class="text-zinc-600 hidden sm:inline tabular-nums">${skillsState.length} nodes · ${CONNECTIONS.length} edges</span>
+        `;
+        return;
+      }
+
+      const outgoing = CONNECTIONS.filter(c => c.from === targetId);
+      const incoming = CONNECTIONS.filter(c => c.to === targetId);
+      const parts = [];
+      if (outgoing.length) parts.push(`→ ${outgoing.map(c => `${c.to} (${c.label})`).join(', ')}`);
+      if (incoming.length) parts.push(`← ${incoming.map(c => c.from).join(', ')}`);
+
+      readout.innerHTML = `
+        <span class="text-zinc-200"><strong class="text-indigo-300">${targetId}</strong>: ${parts.join('  |  ')}</span>
+      `;
+    }
+
+    function hoverNode(id) {
+      if (!selectedSkillId) updateReadout(id);
+    }
+
+    function selectSkill(id) {
+      selectedSkillId = selectedSkillId === id ? null : id;
+      renderGraph();
+      renderSkills();
+    }
+
+    function renderFilters() {
+      const counts = { All: skillsState.length };
+      skillsState.forEach(s => {
+        counts[s.category] = (counts[s.category] || 0) + 1;
+      });
+
+      const container = document.getElementById('category-filters');
+      container.innerHTML = Object.entries(counts).map(([cat, count]) => {
+        const active = activeCategory === cat;
+        return `
+          <button onclick="setCategory('${cat}')"
+                  class="hoverable inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg border text-xs font-mono transition-all active:scale-[0.97] ${
+                    active
+                      ? 'border-indigo-500/50 bg-indigo-500/15 text-indigo-200'
+                      : 'border-zinc-800/80 bg-zinc-900/40 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+                  }">
+            <span>${cat}</span>
+            <span class="tabular-nums text-[10px] opacity-70">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderFilters();
+      renderSkills();
+    }
+
+    function renderSkills() {
+      const list = document.getElementById('skills-list');
+      const filtered = activeCategory === 'All'
+        ? skillsState
+        : skillsState.filter(s => s.category === activeCategory);
+
+      document.getElementById('skills-count').textContent = `${filtered.length} Skill${filtered.length === 1 ? '' : 's'}`;
+
+      list.innerHTML = filtered.map(skill => {
+        const isHighlighted = selectedSkillId === skill.id;
+        const related = CONNECTIONS
+          .filter(c => c.from === skill.id || c.to === skill.id)
+          .map(c => c.from === skill.id ? `→ ${c.to}` : `← ${c.from}`);
+
+        const badgeClass = skill.accent === 'emerald'
+          ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
+          : skill.accent === 'rose'
+          ? 'bg-rose-500/10 text-rose-300 border-rose-500/20'
+          : skill.accent === 'purple'
+          ? 'bg-purple-500/10 text-purple-300 border-purple-500/20'
+          : 'bg-indigo-500/10 text-indigo-300 border-indigo-500/20';
+
+        return `
+          <article class="project-row reveal visible rounded-xl border border-zinc-800/60 bg-zinc-900/30 p-4 sm:p-5 ${isHighlighted ? 'is-highlighted' : ''}">
+            <div onclick="openSkillModal('${skill.id}')" class="hoverable cursor-pointer block space-y-2.5">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full" style="background:${skill.hex}"></span>
+                  <h3 class="text-base sm:text-lg font-semibold text-white">${skill.id}</h3>
+                  <i data-lucide="arrow-up-right" class="arrow-icon w-4 h-4 text-indigo-400"></i>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded border ${badgeClass}">${skill.category}</span>
+                  ${skill.lines ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 tabular-nums">${skill.lines} lines</span>` : ''}
+                </div>
+              </div>
+
+              <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">${skill.summary}</p>
+
+              <ul class="text-[11px] sm:text-xs text-zinc-400 space-y-1 pt-0.5 list-disc list-inside">
+                ${skill.highlights.map(h => `<li>${h}</li>`).join('')}
+              </ul>
+
+              <div class="pt-1.5 flex flex-wrap gap-1.5">
+                ${related.map(r => `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400">${r}</span>`).join('')}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+      bindHoverCursor();
+    }
+
+    function openSkillModal(id) {
+      const skill = skillsState.find(s => s.id === id);
+      if (!skill) return;
+      document.getElementById('modal-category').textContent = skill.category;
+      document.getElementById('modal-title').textContent = skill.id;
+      document.getElementById('modal-github-link').href = skill.githubUrl;
+      document.getElementById('modal-meta').textContent = skill.lines ? `${skill.lines} lines in SKILL.md` : 'agentskills.io v1';
+
+      const outbound = CONNECTIONS.filter(c => c.from === id);
+      const inbound = CONNECTIONS.filter(c => c.to === id);
+
+      document.getElementById('modal-body').innerHTML = `
+        <p class="text-zinc-300">${skill.summary}</p>
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-zinc-500">Connections</div>
+          ${outbound.map(c => `<div class="text-xs font-mono text-indigo-300">→ ${c.to} <span class="text-zinc-500">(${c.label})</span></div>`).join('')}
+          ${inbound.map(c => `<div class="text-xs font-mono text-emerald-300">← ${c.from} <span class="text-zinc-500">(${c.label})</span></div>`).join('')}
+        </div>
+        ${skill.rawMarkdown ? `
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-zinc-500">SKILL.md Preview</div>
+            <pre class="p-3 rounded-lg bg-black/60 border border-zinc-800 text-[11px] font-mono text-zinc-300 overflow-x-auto max-h-56">${escapeHtml(skill.rawMarkdown.slice(0, 1200))}${skill.rawMarkdown.length > 1200 ? '\n...' : ''}</pre>
+          </div>
+        ` : ''}
+      `;
+
+      const modal = document.getElementById('skill-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('skill-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function copyClone(btn) {
+      navigator.clipboard.writeText(`git clone https://github.com/${REPO_OWNER}/${REPO_NAME}.git`);
+      const span = btn.querySelector('span');
+      const original = span.innerText;
+      span.innerText = 'Copied clone command ✓';
+      btn.style.borderColor = 'rgba(52, 211, 153, 0.5)';
+      btn.style.color = '#6EE7B7';
+      setTimeout(() => {
+        span.innerText = original;
+        btn.style.borderColor = '';
+        btn.style.color = '';
+      }, 2000);
+    }
+
+    function renderAll() {
+      renderGraph();
+      renderFilters();
+      renderSkills();
+    }
+
+    // Touch Detection & Cursor Logic
+    const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    const cursor = document.getElementById('cursor');
+    const glow = document.getElementById('cursor-glow');
+
+    function bindHoverCursor() {
+      if (isTouchDevice || !cursor) return;
+      document.querySelectorAll('a, button, .hoverable').forEach(el => {
+        el.onmouseenter = () => cursor.classList.add('hovering');
+        el.onmouseleave = () => cursor.classList.remove('hovering');
+      });
+    }
+
+    if (!isTouchDevice && cursor && glow) {
+      let mx = 0, my = 0, cx = 0, cy = 0;
+      document.addEventListener('mousemove', (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+      });
+      function animateCursor() {
+        cx += (mx - cx) * 0.14;
+        cy += (my - cy) * 0.14;
+        cursor.style.left = mx + 'px';
+        cursor.style.top = my + 'px';
+        glow.style.left = cx + 'px';
+        glow.style.top = cy + 'px';
+        requestAnimationFrame(animateCursor);
+      }
+      animateCursor();
+    }
+
+    // Scroll Reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Name Scramble Effect (Desktop only)
+    const nameEl = document.getElementById('scramble-name');
+    if (!isTouchDevice && nameEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const originalName = nameEl.getAttribute('data-value');
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$&';
+      let scrambleInterval = null;
+      nameEl.addEventListener('mouseenter', () => {
+        let iteration = 0;
+        clearInterval(scrambleInterval);
+        scrambleInterval = setInterval(() => {
+          nameEl.innerText = originalName.split('').map((letter, i) => {
+            if (letter === ' ') return ' ';
+            if (i < iteration) return originalName[i];
+            return chars[Math.floor(Math.random() * chars.length)];
+          }).join('');
+          if (iteration >= originalName.length) clearInterval(scrambleInterval);
+          iteration += 1 / 2;
+        }, 30);
+      });
+      nameEl.addEventListener('mouseleave', () => {
+        clearInterval(scrambleInterval);
+        nameEl.innerText = originalName;
+      });
+    }
+
+    // Initial render + live GitHub sync
+    renderAll();
+    syncFromGitHub();
+  </script>
+</body>
+</html>

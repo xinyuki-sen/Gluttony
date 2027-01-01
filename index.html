@@ -196,6 +196,15 @@
 
         <div class="flex items-center gap-2 shrink-0">
           <button
+            type="button"
+            onclick="fuseActiveInGraph()"
+            class="inline-flex items-center justify-center gap-1.5 px-3 min-h-[38px] rounded border border-accent/40 bg-indigo-500/15 text-accent font-mono text-xs hover:bg-indigo-500/25 transition-colors"
+            title="Open Skill Forge in Graph view with this skill"
+          >
+            <span class="material-symbols-outlined" style="font-size: 15px;" aria-hidden="true">bolt</span>
+            <span>+ Fuse</span>
+          </button>
+          <button
             id="copy-skill-btn"
             type="button"
             onclick="copyActiveSkill()"
@@ -610,6 +619,14 @@
 
     function openSelectedInList() {
       switchView('list');
+    }
+
+    function fuseActiveInGraph() {
+      forgeMode = true;
+      if (forgeSlots[0] !== selectedId && forgeSlots[1] !== selectedId) {
+        forgeSlots = [selectedId, null];
+      }
+      switchView('graph');
     }
 
     function renderList() {
@@ -1318,7 +1335,7 @@ ${p2Body}
       let dragState = null;
 
       vp.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button') && !e.target.closest('[data-skill-id]')) return;
+        if (e.target.closest('button')) return;
         const card = e.target.closest('[data-skill-id]');
         if (card) {
           const id = card.getAttribute('data-skill-id');

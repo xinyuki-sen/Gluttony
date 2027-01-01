@@ -1,29 +1,43 @@
 # Gluttony
 
-A curated collection of reusable AI agent skills (`SKILL.md`), organized by category.
+A curated collection of reusable AI agent skills (`SKILL.md`), organized by category, with validation, bundling, and local multi-agent syncing.
 
 ## Skills
 
 ### Meta / Authoring
-| Skill | Purpose |
-| :--- | :--- |
-| [`vishnu`](./skills/vishnu/SKILL.md) | Create, refactor, audit, and benchmark AI agent skills (`SKILL.md`) following the `agentskills.io` v1 spec. |
+| Skill | Source | Purpose |
+| :--- | :--- | :--- |
+| [`vishnu`](./skills/vishnu/SKILL.md) | Original | Create, refactor, audit, and benchmark AI agent skills (`SKILL.md`) following the `agentskills.io` v1 spec. |
 
 ### Security
-| Skill | Purpose |
-| :--- | :--- |
-| [`appsec-threat-audit`](./skills/appsec-threat-audit/SKILL.md) | Evidence-grounded application security, threat modeling, and adversarial verification across frontend, backend/database, auth/RLS/Firebase rules, and APIs. |
-
-### Media & Demos
-| Skill | Purpose |
-| :--- | :--- |
-| [`app-demo-video`](./skills/app-demo-video/SKILL.md) | End-to-end product demo video pipeline pairing real UI capture (Playwright or manual) with AI scripting, voiceover, and Remotion + FFmpeg assembly. |
+| Skill | Source | Purpose |
+| :--- | :--- | :--- |
+| [`appsec-threat-audit`](./skills/appsec-threat-audit/SKILL.md) | Original | Evidence-grounded application security, threat modeling, and adversarial verification across frontend, backend/database, SSRF, dependencies, and auth/RLS/Firebase rules. |
 
 ### Design & UI
-| Skill | Purpose |
-| :--- | :--- |
-| [`uxpeak-frontend-design`](./skills/uxpeak-frontend-design/SKILL.md) | Engineering-ready frontend UI/UX design and review principles for flows, forms, cards, filters, onboarding, empty/error states, and recovery-first journeys. |
+| Skill | Source | Purpose |
+| :--- | :--- | :--- |
+| [`uxpeak-frontend-design`](./skills/uxpeak-frontend-design/SKILL.md) | Original | Engineering-ready frontend UI/UX design and review principles for flows, forms, cards, filters, onboarding, empty/error states, and recovery-first journeys. |
+| [`web-design-guidelines`](./skills/web-design-guidelines/SKILL.md) | Vendored ([`vercel-labs/agent-skills`](https://github.com/vercel-labs/agent-skills)) | Line-by-line UI compliance audit for accessibility, focus states, performance, and web interface best practices. |
+
+### Media & Demos
+| Skill | Source | Purpose |
+| :--- | :--- | :--- |
+| [`app-demo-video`](./skills/app-demo-video/SKILL.md) | Original | End-to-end product demo video pipeline pairing real UI capture (Playwright or manual, test data only) with AI scripting, voiceover, and Remotion + FFmpeg assembly. |
+| [`remotion-render`](./skills/remotion-render/SKILL.md) | Vendored ([`remotion-dev/skills`](https://github.com/remotion-dev/skills)) | Remotion CLI rendering guide for exporting compositions as video, audio, still frames, or OpenTimelineIO timelines. |
+
+## Tooling
+
+- **Validate all skills:** `powershell -ExecutionPolicy Bypass -File scripts/validate-all.ps1` (runs `skills/vishnu/scripts/validate_skill.py` on every folder in `skills/`).
+- **Bundle for web chatbots:** `python scripts/bundle.py` (generates [`dist/INDEX.md`](./dist/INDEX.md) and [`dist/gluttony-pack.md`](./dist/gluttony-pack.md)).
+- **Sync to local agents:** `powershell -ExecutionPolicy Bypass -File scripts/sync-local.ps1` (links `skills/*` via directory junctions into Antigravity, Claude Code, Codex/OpenCode, and Cursor).
+- **Install Git hooks:** `powershell -ExecutionPolicy Bypass -File scripts/install-hooks.ps1` (runs validation on `pre-commit` and local sync on `post-commit` / `post-merge`).
 
 ## Structure
 
-Each skill lives under `skills/<skill-name>/SKILL.md` for direct discovery by agent runtimes.
+Each skill lives under `skills/<skill-name>/SKILL.md` for direct discovery by agent runtimes. Vendored skills are kept in their own folders alongside `CREDITS.md` (and upstream `LICENSE.md` where applicable) so they can be updated cleanly.
+
+## Licensing
+
+- **Original skills** (`vishnu`, `appsec-threat-audit`, `uxpeak-frontend-design`, `app-demo-video`) and repo tooling: **MIT** (see [`LICENSE`](./LICENSE)).
+- **Vendored skills** (`web-design-guidelines`, `remotion-render`): retain their respective upstream licenses and attribution — see each skill folder's `LICENSE.md` and `CREDITS.md`.

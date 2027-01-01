@@ -39,12 +39,18 @@ def parse_frontmatter(raw: str) -> tuple[dict[str, str], str]:
             meta[current_key] = " ".join(buffer).strip().strip('"').strip("'")
 
     for line in block.splitlines():
+        nested_match = re.match(r"^[ \t]+([a-zA-Z0-9_-]+):\s*(.*)$", line)
         key_match = re.match(r"^([a-zA-Z0-9_-]+):\s*(.*)$", line)
         if key_match and not line.startswith((" ", "\t")):
             flush()
             current_key = key_match.group(1).strip()
             val = key_match.group(2).strip()
             buffer = [] if val in (">", ">-", "|", "|-", "") else [val]
+        elif current_key == "metadata" and nested_match:
+            n_key = nested_match.group(1).strip()
+            n_val = nested_match.group(2).strip().strip('"').strip("'")
+            if n_key not in meta:
+                meta[n_key] = n_val
         elif current_key is not None and (line.startswith((" ", "\t")) or line.strip() == ""):
             if line.strip():
                 buffer.append(line.strip())

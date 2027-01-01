@@ -24,3 +24,7 @@ jobs:
             echo "Validating $dir"
             python skills/vishnu/scripts/validate_skill.py "$dir"
           done
+      - name: Verify dist bundle is up to date
+        run: |
+          python scripts/bundle.py
+          git diff --exit-code dist/

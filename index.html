@@ -391,7 +391,7 @@
     const REPO_BRANCH = 'main';
 
     const SKILL_CATALOG = {
-      'skill-creator': {
+      'vishnu': {
         category: 'Meta / Authoring',
         accent: 'indigo',
         hex: '#818CF8',
@@ -401,7 +401,7 @@
           'Enforces <500 line max (<200 ideal) and progressive disclosure (references/ & scripts/).',
           'Includes validate_skill.py for automated frontmatter, naming, and link checks.'
         ],
-        githubUrl: `https://github.com/${REPO_OWNER}/${REPO_NAME}/blob/${REPO_BRANCH}/skills/skill-creator/SKILL.md`
+        githubUrl: `https://github.com/${REPO_OWNER}/${REPO_NAME}/blob/${REPO_BRANCH}/skills/vishnu/SKILL.md`
       },
       'uxpeak-frontend-design': {
         category: 'Design & UI',
@@ -442,9 +442,9 @@
     };
 
     const CONNECTIONS = [
-      { from: 'skill-creator', to: 'uxpeak-frontend-design', label: 'validates spec & budget' },
-      { from: 'skill-creator', to: 'appsec-threat-audit', label: 'validates spec & budget' },
-      { from: 'skill-creator', to: 'app-demo-video', label: 'validates spec & budget' },
+      { from: 'vishnu', to: 'uxpeak-frontend-design', label: 'validates spec & budget' },
+      { from: 'vishnu', to: 'appsec-threat-audit', label: 'validates spec & budget' },
+      { from: 'vishnu', to: 'app-demo-video', label: 'validates spec & budget' },
       { from: 'uxpeak-frontend-design', to: 'appsec-threat-audit', label: 'UI flows audited for auth/forms' },
       { from: 'uxpeak-frontend-design', to: 'app-demo-video', label: 'polished UI captured in demos' },
       { from: 'appsec-threat-audit', to: 'app-demo-video', label: 'verified safe before launch demo' }
@@ -452,7 +452,7 @@
 
     let activeCategory = 'All';
     let searchQuery = '';
-    let selectedSkillId = 'skill-creator';
+    let selectedSkillId = 'vishnu';
     let syncError = false;
     let skillsState = Object.entries(SKILL_CATALOG).map(([id, meta]) => ({
       id,
@@ -582,7 +582,7 @@
                 stroke="${isActive ? '#818CF8' : '#71717A'}"
                 stroke-opacity="${isDimmed ? '0.14' : isActive ? '0.9' : '0.38'}"
                 stroke-width="${isActive ? '2' : '1.25'}"
-                stroke-dasharray="${edge.from === 'skill-creator' ? '4 3' : 'none'}"
+                stroke-dasharray="${edge.from === 'vishnu' ? '4 3' : 'none'}"
                 marker-end="url(#${isActive ? 'arrow-active' : 'arrow-dim'})" />
         `;
       }).join('');

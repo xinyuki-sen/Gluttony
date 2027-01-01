@@ -7,7 +7,7 @@ A curated collection of reusable AI agent skills (`SKILL.md`), organized by cate
 ### Meta / Authoring
 | Skill | Purpose |
 | :--- | :--- |
-| [`Vishnu`](./skills/skill-creator/SKILL.md) | Create, refactor, audit, and benchmark AI agent skills (`SKILL.md`) following the `agentskills.io` v1 spec. |
+| [`vishnu`](./skills/vishnu/SKILL.md) | Create, refactor, audit, and benchmark AI agent skills (`SKILL.md`) following the `agentskills.io` v1 spec. |
 
 ### Security
 | Skill | Purpose |

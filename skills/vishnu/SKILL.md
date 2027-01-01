@@ -1,5 +1,5 @@
 ---
-name: Vishnu
+name: vishnu
 description: >-
   Use this skill whenever the user wants to create, refactor, audit, or
   benchmark an AI agent skill (SKILL.md). Enforces the agentskills.io v1
@@ -77,7 +77,7 @@ skills/<skill-name>/
 Run the bundled validator before finishing any new or modified skill:
 
 ```bash
-python skills/skill-creator/scripts/validate_skill.py skills/<skill-name>
+python skills/vishnu/scripts/validate_skill.py skills/<skill-name>
 ```
 
 Confirm all checks pass:

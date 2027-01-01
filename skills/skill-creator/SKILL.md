@@ -1,5 +1,5 @@
 ---
-name: skill-creator
+name: Vishnu
 description: >-
   Use this skill whenever the user wants to create, refactor, audit, or
   benchmark an AI agent skill (SKILL.md). Enforces the agentskills.io v1

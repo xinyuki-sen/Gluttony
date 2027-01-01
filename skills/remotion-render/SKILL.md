@@ -1,7 +1,13 @@
 ---
 name: remotion-render
-description: Export as video, audio or still
-version: 4.0.553
+description: >-
+  Export Remotion compositions as video, audio, or still frames. Use when the
+  user asks to render a Remotion project (`npx remotion render` / `still`),
+  pass input props or license keys, render transparent videos, or export an
+  OpenTimelineIO timeline for DaVinci Resolve or Premiere.
+metadata:
+  version: "4.0.553"
+  upstream: "remotion-dev/skills"
 ---
 
 ## General rendering strategy

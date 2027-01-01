@@ -83,6 +83,15 @@ For any audit or threat model, output:
 2. **Findings (by Layer / Threat):** Exact `file:line` citation, four-level severity (**Critical / High / Medium / Low**), prerequisite, affected asset, existing controls, and proposed mitigation.
 3. **Verification Plan:** Concrete, falsifiable tests (marked `not_run` unless actually executed).
 
+### Severity Rubric
+
+| Level | Criteria | Example |
+| :--- | :--- | :--- |
+| **Critical** | Unauthenticated remote exploit, full auth bypass, or mass data/secret exposure | Public `service_role` key, missing auth on admin mutation |
+| **High** | Authenticated exploit, cross-tenant IDOR, or missing RLS write/read check | User B can read/edit User A's records; SSRF to internal metadata |
+| **Medium** | Conditional exploit, missing defense-in-depth, or limited-scope impact | Missing HSTS/CSP header, weak rate limit, permissive CORS without credentials |
+| **Low** | Hardening gap or informational weakness with minimal direct exploitability | Verbose error detail in non-prod path, missing `noopener` on static link |
+
 ---
 
 ## Companion Skills & Credits

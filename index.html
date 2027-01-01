@@ -79,6 +79,13 @@
       stroke-dasharray: 6 5;
       animation: edgeFlow 1.1s linear infinite;
     }
+    @keyframes forgePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+    }
+    .forge-ready-pulse {
+      animation: forgePulse 2s ease-in-out infinite;
+    }
     #graph-viewport {
       cursor: grab;
       touch-action: none;
@@ -230,50 +237,96 @@
     </section>
   </main>
 
-  <!-- VIEW 2: Full-Width Topology Graph -->
-  <main id="view-graph" hidden class="flex-1 flex flex-col justify-between p-4 sm:p-6 gap-4">
-    <div id="graph-viewport" class="flex-1 min-h-[540px] relative overflow-hidden rounded-lg border border-outline bg-surface/50 select-none" aria-label="Skill dependency topology">
+  <!-- VIEW 2: Full-Width Topology Graph + Skill Forge -->
+  <main id="view-graph" hidden class="flex-1 flex flex-col justify-between p-4 sm:p-6 gap-4 min-h-0">
+    <div class="flex-1 flex flex-col lg:flex-row gap-4 min-h-[540px]">
+      <!-- Graph Viewport -->
+      <div id="graph-viewport" class="flex-1 min-h-[500px] relative overflow-hidden rounded-lg border border-outline bg-surface/50 select-none" aria-label="Skill dependency topology">
 
-      <!-- Top-Left Category Filters & Hint -->
-      <div class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-1.5 pointer-events-auto">
-        <div id="graph-category-pills" class="flex flex-wrap items-center gap-1 bg-elevated/90 backdrop-blur-sm border border-outline rounded-md p-1"></div>
-        <span class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-md bg-elevated/80 border border-outline/70 font-mono text-[11px] text-zinc-500">
-          Drag nodes · Scroll to zoom · Double-click to open
-        </span>
+        <!-- Top-Left Category Filters & Hint -->
+        <div class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-1.5 pointer-events-auto">
+          <div id="graph-category-pills" class="flex flex-wrap items-center gap-1 bg-elevated/90 backdrop-blur-sm border border-outline rounded-md p-1"></div>
+          <button
+            id="forge-mode-btn"
+            type="button"
+            onclick="toggleForgeMode()"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border font-mono text-[11px] transition-colors bg-indigo-500/15 border-accent/40 text-accent"
+            title="Highlight compatible skills to fuse"
+          >
+            <span class="material-symbols-outlined" style="font-size: 13px;" aria-hidden="true">bolt</span>
+            <span>Skill Forge</span>
+          </button>
+          <span class="hidden xl:inline-flex items-center px-2.5 py-1 rounded-md bg-elevated/80 border border-outline/70 font-mono text-[11px] text-zinc-500">
+            Click + Fuse · Drag nodes · Double-click to inspect
+          </span>
+        </div>
+
+        <!-- Top-Right Zoom & Layout Controls -->
+        <div class="absolute top-3 right-3 z-20 flex items-center gap-1 bg-elevated/90 backdrop-blur-sm border border-outline rounded-md p-1 pointer-events-auto">
+          <button type="button" onclick="zoomGraph(-0.15)" title="Zoom out" class="w-7 h-7 flex items-center justify-center rounded text-zinc-400 hover:text-white hover:bg-card transition-colors font-mono text-sm">−</button>
+          <span id="graph-zoom-label" class="px-1.5 font-mono text-[11px] text-zinc-400 tabular-nums min-w-[42px] text-center">100%</span>
+          <button type="button" onclick="zoomGraph(0.15)" title="Zoom in" class="w-7 h-7 flex items-center justify-center rounded text-zinc-400 hover:text-white hover:bg-card transition-colors font-mono text-sm">+</button>
+          <div class="w-px h-4 bg-outline mx-0.5"></div>
+          <button type="button" onclick="fitGraph()" title="Fit to view" class="px-2 h-7 rounded font-mono text-[11px] text-zinc-400 hover:text-white hover:bg-card transition-colors">Fit</button>
+          <button type="button" onclick="resetGraphLayout()" title="Reset node positions" class="px-2 h-7 rounded font-mono text-[11px] text-zinc-400 hover:text-white hover:bg-card transition-colors">Reset</button>
+        </div>
+
+        <!-- Pan/Zoom Stage -->
+        <div id="graph-stage" class="absolute top-0 left-0 w-[1200px] h-[600px] origin-top-left">
+          <!-- Crisp SVG Edges & Directional Labels -->
+          <svg id="dag-svg" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" viewBox="0 0 1200 600" fill="none">
+            <defs>
+              <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#3F3F46" />
+              </marker>
+              <marker id="arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#818CF8" />
+              </marker>
+              <marker id="arrow-emerald" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#34D399" />
+              </marker>
+            </defs>
+            <g id="dag-edges"></g>
+          </svg>
+
+          <!-- Interactive Node Cards -->
+          <div id="dag-nodes" class="absolute inset-0"></div>
+        </div>
       </div>
 
-      <!-- Top-Right Zoom & Layout Controls -->
-      <div class="absolute top-3 right-3 z-20 flex items-center gap-1 bg-elevated/90 backdrop-blur-sm border border-outline rounded-md p-1 pointer-events-auto">
-        <button type="button" onclick="zoomGraph(-0.15)" title="Zoom out" class="w-7 h-7 flex items-center justify-center rounded text-zinc-400 hover:text-white hover:bg-card transition-colors font-mono text-sm">−</button>
-        <span id="graph-zoom-label" class="px-1.5 font-mono text-[11px] text-zinc-400 tabular-nums min-w-[42px] text-center">100%</span>
-        <button type="button" onclick="zoomGraph(0.15)" title="Zoom in" class="w-7 h-7 flex items-center justify-center rounded text-zinc-400 hover:text-white hover:bg-card transition-colors font-mono text-sm">+</button>
-        <div class="w-px h-4 bg-outline mx-0.5"></div>
-        <button type="button" onclick="fitGraph()" title="Fit to view" class="px-2 h-7 rounded font-mono text-[11px] text-zinc-400 hover:text-white hover:bg-card transition-colors">Fit</button>
-        <button type="button" onclick="resetGraphLayout()" title="Reset node positions" class="px-2 h-7 rounded font-mono text-[11px] text-zinc-400 hover:text-white hover:bg-card transition-colors">Reset</button>
-      </div>
+      <!-- Fused SKILL.md Output Drawer (Shown when user clicks Fuse) -->
+      <aside id="forge-drawer" hidden aria-label="Fused SKILL.md output" class="w-full lg:w-[440px] xl:w-[480px] shrink-0 rounded-lg border border-outline bg-elevated/95 flex flex-col overflow-hidden max-h-[640px]">
+        <div class="px-4 py-3 border-b border-outline flex items-center justify-between gap-2 bg-card/70">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="material-symbols-outlined text-emeraldDot" style="font-size: 16px;" aria-hidden="true">auto_awesome</span>
+            <span class="text-xs font-semibold text-white truncate">Fused Skill Output</span>
+            <span id="forge-output-filename" class="font-mono text-[11px] px-2 py-0.5 rounded bg-surface border border-outline text-zinc-300 truncate"></span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="copyFusedSkill()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-accent text-zinc-950 font-mono text-[11px] font-medium hover:opacity-90 transition-opacity">
+              <span id="forge-copy-label">Copy</span>
+            </button>
+            <button type="button" onclick="downloadFusedSkill()" title="Download SKILL.md" class="inline-flex items-center justify-center w-7 h-7 rounded border border-outline bg-surface text-zinc-300 hover:text-white hover:border-zinc-600 transition-colors">
+              <span class="material-symbols-outlined" style="font-size: 14px;" aria-hidden="true">download</span>
+            </button>
+            <button type="button" onclick="closeForgeDrawer()" title="Close output drawer" class="inline-flex items-center justify-center w-7 h-7 rounded border border-outline bg-surface text-zinc-400 hover:text-white transition-colors">
+              <span class="material-symbols-outlined" style="font-size: 14px;" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
 
-      <!-- Pan/Zoom Stage -->
-      <div id="graph-stage" class="absolute top-0 left-0 w-[1200px] h-[600px] origin-top-left">
-        <!-- Crisp SVG Edges & Directional Labels -->
-        <svg id="dag-svg" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" viewBox="0 0 1200 600" fill="none">
-          <defs>
-            <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 1 1 L 9 5 L 1 9 z" fill="#3F3F46" />
-            </marker>
-            <marker id="arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 1 1 L 9 5 L 1 9 z" fill="#818CF8" />
-            </marker>
-          </defs>
-          <g id="dag-edges"></g>
-        </svg>
+        <!-- Precedence & Phase Gate Summary -->
+        <div id="forge-drawer-summary" class="px-4 py-3 border-b border-outline bg-surface/60 space-y-2 text-xs"></div>
 
-        <!-- Interactive Node Cards -->
-        <div id="dag-nodes" class="absolute inset-0"></div>
-      </div>
+        <!-- Generated SKILL.md -->
+        <pre id="forge-output-md" class="p-4 font-mono text-[11px] text-zinc-300 leading-relaxed overflow-auto flex-1 whitespace-pre-wrap break-words"></pre>
+      </aside>
     </div>
 
-    <!-- Slim Bottom Readout Bar -->
-    <div class="max-w-6xl w-full mx-auto rounded-md bg-card/85 border border-outline px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <!-- Fusion Dock + Slim Readout Bar -->
+    <div id="fusion-dock" class="w-full rounded-lg bg-card/90 border border-outline px-4 py-3 flex flex-wrap items-center justify-between gap-3"></div>
+
+    <div class="w-full rounded-md bg-elevated/80 border border-outline px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div id="graph-readout" class="font-mono text-xs text-zinc-300 flex flex-wrap items-center gap-2"></div>
       <div class="flex items-center gap-2">
         <button
@@ -364,6 +417,90 @@
     let hoveredId = null;
     let graphView = { x: 0, y: 0, scale: 1 };
     let graphFittedOnce = false;
+
+    // Skill Forge State
+    let forgeMode = true;
+    let forgeSlots = ['uxpeak-frontend-design', null];
+    let forgeCompact = false;
+    let forgeDrawerOpen = false;
+
+    const SKILL_FORGE_META = {
+      'vishnu': {
+        mode: 'meta',
+        invariant: 'Enforces agentskills.io v1 & < 200 line ideal budget',
+        output: 'Validated SKILL.md spec & evals'
+      },
+      'uxpeak-frontend-design': {
+        mode: 'write',
+        invariant: 'Rule 0: Project design system tokens always win',
+        output: 'Implemented UI flows & recovery states'
+      },
+      'web-design-guidelines': {
+        mode: 'read-only',
+        invariant: 'Audits accessibility, focus states & Web Interface Guidelines',
+        output: 'Terse file:line UI compliance findings'
+      },
+      'appsec-threat-audit': {
+        mode: 'read-only',
+        invariant: 'Read-only by default; ground findings in file:line evidence',
+        output: 'Severity-ranked threat findings (Critical/High/Medium/Low)'
+      },
+      'app-demo-video': {
+        mode: 'render',
+        invariant: 'Use synthetic/test accounts only; never capture real secrets or PII',
+        output: 'Captured UI scenes + storyboard + Remotion/FFmpeg assembly'
+      },
+      'remotion-render': {
+        mode: 'render',
+        invariant: 'Deterministic media export via npx remotion render / still',
+        output: 'Final MP4/audio/still export'
+      }
+    };
+
+    const FUSION_RECIPES = [
+      {
+        pair: ['uxpeak-frontend-design', 'appsec-threat-audit'],
+        slug: 'fortified-ux',
+        title: 'Fortified UX',
+        score: 98,
+        summary: 'Design & build UI flows in Phase 1, then lock edits and run a read-only AppSec audit in Phase 2.'
+      },
+      {
+        pair: ['uxpeak-frontend-design', 'web-design-guidelines'],
+        slug: 'verified-ui',
+        title: 'Verified UI',
+        score: 96,
+        summary: 'Build ergonomic UI flows in Phase 1, then audit accessibility & Web Interface Guidelines in Phase 2.'
+      },
+      {
+        pair: ['uxpeak-frontend-design', 'app-demo-video'],
+        slug: 'launch-reel-ux',
+        title: 'Launch Reel UX',
+        score: 95,
+        summary: 'Polish UI & empty/error states in Phase 1, then capture synthetic test flows for demo video in Phase 2.'
+      },
+      {
+        pair: ['app-demo-video', 'remotion-render'],
+        slug: 'studio-render-pipeline',
+        title: 'Studio Render Pipeline',
+        score: 97,
+        summary: 'Capture & compose demo scenes in Phase 1, then export final video/audio/stills in Phase 2.'
+      },
+      {
+        pair: ['vishnu', 'uxpeak-frontend-design'],
+        slug: 'spec-driven-ux',
+        title: 'Spec-Driven UX',
+        score: 95,
+        summary: 'Apply agentskills.io budget & spec guardrails alongside UXpeak frontend craft.'
+      },
+      {
+        pair: ['appsec-threat-audit', 'app-demo-video'],
+        slug: 'safe-capture-audit',
+        title: 'Safe Capture Audit',
+        score: 95,
+        summary: 'Verify no secrets/PII exposure in Phase 1 before running Playwright UI capture in Phase 2.'
+      }
+    ];
     let skills = Object.entries(SKILL_CATALOG).map(([id, meta]) => ({
       id,
       ...meta,
@@ -655,8 +792,392 @@
       renderGraph();
     }
 
+    function getForgeMeta(id) {
+      return SKILL_FORGE_META[id] || {
+        mode: 'write',
+        invariant: 'Follow skill instructions within assigned phase',
+        output: 'Completed task output'
+      };
+    }
+
+    function findDirectEdge(a, b) {
+      return CONNECTIONS.find(c => (c.from === a && c.to === b) || (c.from === b && c.to === a)) || null;
+    }
+
+    function findBridgeSkill(a, b) {
+      for (const s of skills) {
+        if (s.id === a || s.id === b) continue;
+        if (findDirectEdge(a, s.id) && findDirectEdge(s.id, b)) return s.id;
+      }
+      return null;
+    }
+
+    function getCompatibleNeighbors(id) {
+      if (!id) return new Set();
+      const set = new Set();
+      CONNECTIONS.forEach(c => {
+        if (c.from === id) set.add(c.to);
+        if (c.to === id) set.add(c.from);
+      });
+      return set;
+    }
+
+    function computeForgeState() {
+      const [s1, s2] = forgeSlots;
+      if (!s1 && !s2) {
+        return { status: 'empty', score: 0, label: 'Select Skill 1 to see compatible neighbors', ready: false, ordered: [], conflicts: [], lines: 0 };
+      }
+      if (s1 && !s2) {
+        return { status: 'partial', score: 0, label: 'Click + Fuse on a highlighted neighbor to slot Skill 2', ready: false, ordered: [s1], conflicts: [], lines: skills.find(s => s.id === s1)?.lines || 0 };
+      }
+      if (!s1 && s2) {
+        return { status: 'partial', score: 0, label: 'Slot Skill 1 to evaluate synergy', ready: false, ordered: [s2], conflicts: [], lines: skills.find(s => s.id === s2)?.lines || 0 };
+      }
+      if (s1 === s2) {
+        return { status: 'blocked', score: 0, label: 'Pick two different skills to fuse', ready: false, ordered: [s1], conflicts: [], lines: 0 };
+      }
+
+      const recipe = FUSION_RECIPES.find(r =>
+        (r.pair[0] === s1 && r.pair[1] === s2) || (r.pair[0] === s2 && r.pair[1] === s1)
+      );
+      const direct = findDirectEdge(s1, s2);
+      const bridge = !direct ? findBridgeSkill(s1, s2) : null;
+
+      // Determine directed phase order from CONNECTIONS (from -> to)
+      let ordered = [s1, s2];
+      const forward = CONNECTIONS.find(c => c.from === s1 && c.to === s2);
+      const reverse = CONNECTIONS.find(c => c.from === s2 && c.to === s1);
+      if (reverse && !forward) ordered = [s2, s1];
+
+      // Detect potential rule conflicts (mode bleed & output format)
+      const m1 = getForgeMeta(ordered[0]);
+      const m2 = getForgeMeta(ordered[1]);
+      const conflicts = [];
+      if (m1.mode !== m2.mode && (m1.mode === 'read-only' || m2.mode === 'read-only')) {
+        conflicts.push(`${m1.mode} → ${m2.mode} (Phase Gate)`);
+      } else if (m1.mode !== m2.mode) {
+        conflicts.push(`${m1.mode} → ${m2.mode} (Isolated)`);
+      }
+      if (m1.output !== m2.output) {
+        conflicts.push('Unified Output Contract');
+      }
+
+      const rawLines = ordered.reduce((sum, id) => sum + (skills.find(s => s.id === id)?.lines || 0), 0);
+      const effectiveLines = forgeCompact ? Math.round(rawLines * 0.68) + 24 : rawLines + 28;
+
+      if (recipe) {
+        return {
+          status: 'recipe',
+          score: recipe.score,
+          label: `Recipe Match: ${recipe.title}`,
+          slug: recipe.slug,
+          recipe,
+          ready: true,
+          ordered,
+          conflicts,
+          rawLines,
+          lines: effectiveLines
+        };
+      }
+
+      if (direct) {
+        return {
+          status: 'combo',
+          score: 76,
+          label: `Connected via "${direct.label}"`,
+          slug: `${ordered[0]}-${ordered[1]}`.slice(0, 48),
+          ready: true,
+          ordered,
+          conflicts,
+          rawLines,
+          lines: effectiveLines
+        };
+      }
+
+      return {
+        status: 'blocked',
+        score: 0,
+        label: bridge ? `No direct synergy · Bridge via ${bridge}` : 'No direct synergy',
+        ready: false,
+        ordered,
+        conflicts,
+        rawLines,
+        lines: effectiveLines
+      };
+    }
+
+    function stripFrontmatter(md) {
+      return (md || '').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n*/, '').trim();
+    }
+
+    function compactBody(md) {
+      const body = stripFrontmatter(md);
+      const lines = body.split(/\r?\n/).filter(line => {
+        const t = line.trim();
+        if (!t || t.startsWith('```')) return false;
+        return t.startsWith('#') || t.startsWith('-') || t.startsWith('*') || /^\d+\./.test(t) || t.includes('Rule') || t.includes('NEVER') || t.includes('ALWAYS');
+      });
+      return lines.slice(0, 18).join('\n');
+    }
+
+    function generateFusedSkillMd(state) {
+      if (!state.ready || state.ordered.length < 2) return '';
+      const [p1Id, p2Id] = state.ordered;
+      const p1 = skills.find(s => s.id === p1Id);
+      const p2 = skills.find(s => s.id === p2Id);
+      const m1 = getForgeMeta(p1Id);
+      const m2 = getForgeMeta(p2Id);
+      const slug = state.slug || `${p1Id}-fused`;
+
+      const p1Body = forgeCompact ? compactBody(p1.rawMd) : stripFrontmatter(p1.rawMd);
+      const p2Body = forgeCompact ? compactBody(p2.rawMd) : stripFrontmatter(p2.rawMd);
+      const gateText = m1.mode === 'write' && m2.mode === 'read-only'
+        ? 'Freeze all code edits before entering Phase 2. Phase 2 must stay read-only unless fixes are explicitly approved.'
+        : 'Complete Phase 1 deliverables and verify invariants before starting Phase 2.';
+
+      return `---
+name: ${slug}
+description: >-
+  ${state.recipe ? state.recipe.summary : `Sequential workflow combining ${p1Id} and ${p2Id}.`}
+  Triggers for ${p1Id} and ${p2Id} tasks.
+metadata:
+  version: "1.0.0"
+  fused_from: "${p1Id}, ${p2Id}"
+  spec: "vishnu/fusion-spec"
+  compact_mode: "${forgeCompact ? 'true' : 'false'}"
+---
+
+# ${state.recipe ? state.recipe.title : `${p1Id} + ${p2Id}`}
+
+## Precedence & Boundaries (vishnu Fusion Spec)
+1. **Safety & Privacy Win:** Read-only audit constraints and secret/PII exclusion override build or capture steps.
+2. **Project Hard Invariants:**
+   - \`${p1Id}\`: ${m1.invariant}
+   - \`${p2Id}\`: ${m2.invariant}
+3. **Scope Isolation:** Each skill's rules apply only during its assigned phase below.
+
+---
+
+## Sequential Phases
+
+### Phase 1: ${p1Id} (Mode: ${m1.mode})
+${p1Body}
+
+> **Exit Gate (Phase 1 → Phase 2):** ${gateText}
+
+### Phase 2: ${p2Id} (Mode: ${m2.mode})
+${p2Body}
+
+---
+
+## Unified Output Contract
+- **Phase 1 Deliverable:** ${m1.output}
+- **Phase 2 Deliverable:** ${m2.output}
+- Present one consolidated summary without mixing conflicting report formats.
+
+## When Not to Trigger
+- Do not use this fused skill when only a single isolated task from \`${p1Id}\` or \`${p2Id}\` is requested.`;
+    }
+
+    function toggleForgeMode() {
+      forgeMode = !forgeMode;
+      const btn = document.getElementById('forge-mode-btn');
+      if (btn) {
+        btn.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border font-mono text-[11px] transition-colors ${
+          forgeMode
+            ? 'bg-indigo-500/15 border-accent/40 text-accent'
+            : 'bg-elevated/90 border-outline text-zinc-400 hover:text-white'
+        }`;
+      }
+      renderGraph();
+    }
+
+    function slotSkillForForge(id) {
+      if (forgeSlots[0] === id) {
+        forgeSlots[0] = null;
+      } else if (forgeSlots[1] === id) {
+        forgeSlots[1] = null;
+      } else if (!forgeSlots[0]) {
+        forgeSlots[0] = id;
+      } else {
+        forgeSlots[1] = id;
+      }
+      selectedId = id;
+      const state = computeForgeState();
+      if (state.ready && state.lines > 200 && !forgeCompact) {
+        forgeCompact = true;
+      }
+      renderGraph();
+    }
+
+    function clearForgeSlot(idx) {
+      forgeSlots[idx] = null;
+      if (!forgeSlots[0] || !forgeSlots[1]) forgeDrawerOpen = false;
+      renderGraph();
+    }
+
+    function swapForgeSlots() {
+      forgeSlots = [forgeSlots[1], forgeSlots[0]];
+      renderGraph();
+    }
+
+    function toggleForgeCompact() {
+      forgeCompact = !forgeCompact;
+      renderGraph();
+    }
+
+    function openForgeDrawer() {
+      const state = computeForgeState();
+      if (!state.ready) return;
+      forgeDrawerOpen = true;
+      renderGraph();
+    }
+
+    function closeForgeDrawer() {
+      forgeDrawerOpen = false;
+      renderGraph();
+    }
+
+    async function copyFusedSkill() {
+      const state = computeForgeState();
+      const md = generateFusedSkillMd(state);
+      if (!md) return;
+      await navigator.clipboard.writeText(md);
+      const el = document.getElementById('forge-copy-label');
+      if (el) {
+        el.textContent = 'Copied ✓';
+        setTimeout(() => { el.textContent = 'Copy'; }, 1600);
+      }
+    }
+
+    function downloadFusedSkill() {
+      const state = computeForgeState();
+      const md = generateFusedSkillMd(state);
+      if (!md) return;
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${state.slug || 'fused-skill'}-SKILL.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderFusionDock(state) {
+      const dock = document.getElementById('fusion-dock');
+      if (!dock) return;
+
+      const slotPill = (id, idx) => id
+        ? `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface border ${idx === 0 ? 'border-accent/60' : 'border-emeraldDot/60'} font-mono text-xs text-white">
+             <span class="text-[10px] uppercase tracking-wider ${idx === 0 ? 'text-accent' : 'text-emeraldDot'}">S${idx + 1}</span>
+             <span class="truncate max-w-[170px]">${id}</span>
+             <button type="button" onclick="clearForgeSlot(${idx})" class="text-zinc-500 hover:text-white ml-0.5" title="Clear slot">×</button>
+           </div>`
+        : `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-dashed border-zinc-700 bg-surface/40 font-mono text-xs text-zinc-500">
+             <span>Slot ${idx + 1} · Empty</span>
+           </div>`;
+
+      const barColor = state.status === 'recipe'
+        ? 'bg-emeraldDot'
+        : state.status === 'combo'
+          ? 'bg-accent'
+          : state.status === 'blocked'
+            ? 'bg-rose-400'
+            : 'bg-zinc-600';
+
+      const barTextColor = state.status === 'recipe'
+        ? 'text-emeraldDot'
+        : state.status === 'combo'
+          ? 'text-accent'
+          : state.status === 'blocked'
+            ? 'text-rose-300'
+            : 'text-zinc-400';
+
+      const budgetHeavy = state.lines > 200;
+      const budgetBadge = state.ordered.length
+        ? `<span class="font-mono text-[11px] px-2 py-0.5 rounded border ${
+            budgetHeavy
+              ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+              : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+          }">${state.lines} / 200L · ${budgetHeavy ? 'Heavy' : 'Optimal'}</span>`
+        : '';
+
+      const conflictBadge = state.conflicts.length
+        ? `<span class="font-mono text-[11px] px-2 py-0.5 rounded border border-indigo-500/30 bg-indigo-500/10 text-indigo-200" title="Resolved via vishnu Fusion Spec Phase Gates">
+             ${state.conflicts.length} Conflict${state.conflicts.length > 1 ? 's' : ''} Resolved · ${state.conflicts[0]}
+           </span>`
+        : '';
+
+      const fuseBtnClass = state.status === 'recipe'
+        ? 'bg-emeraldDot text-zinc-950 forge-ready-pulse hover:opacity-95'
+        : state.status === 'combo'
+          ? 'bg-accent text-zinc-950 hover:opacity-95'
+          : 'bg-zinc-800 text-zinc-500 cursor-not-allowed';
+
+      dock.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          ${slotPill(forgeSlots[0], 0)}
+          <button type="button" onclick="swapForgeSlots()" title="Swap slots" class="w-6 h-6 rounded border border-outline bg-surface text-zinc-400 hover:text-white font-mono text-xs flex items-center justify-center">⇄</button>
+          ${slotPill(forgeSlots[1], 1)}
+        </div>
+
+        <div class="flex-1 min-w-[220px] max-w-md flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-2 font-mono text-[11px]">
+            <span class="${barTextColor} font-medium truncate">${state.label}</span>
+            <span class="text-zinc-400 tabular-nums shrink-0">${state.score}%</span>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-surface border border-outline overflow-hidden">
+            <div class="h-full ${barColor} transition-all duration-200" style="width: ${state.score}%;"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          ${conflictBadge}
+          ${budgetBadge}
+          <button type="button" onclick="toggleForgeCompact()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border font-mono text-[11px] transition-colors ${
+            forgeCompact
+              ? 'border-accent/50 bg-indigo-500/15 text-accent'
+              : 'border-outline bg-surface text-zinc-400 hover:text-white'
+          }" title="Strip boilerplate to stay under vishnu 200-line budget">
+            <span>Compact: ${forgeCompact ? 'ON' : 'OFF'}</span>
+          </button>
+          <button type="button" ${state.ready ? '' : 'disabled'} onclick="openForgeDrawer()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded font-mono text-xs font-semibold transition-all ${fuseBtnClass}">
+            <span class="material-symbols-outlined" style="font-size: 14px;" aria-hidden="true">bolt</span>
+            <span>Fuse</span>
+          </button>
+        </div>
+      `;
+
+      const drawer = document.getElementById('forge-drawer');
+      if (drawer) {
+        drawer.hidden = !(forgeDrawerOpen && state.ready);
+        if (!drawer.hidden) {
+          const md = generateFusedSkillMd(state);
+          const actualLines = md.split(/\r?\n/).length;
+          document.getElementById('forge-output-filename').textContent = `${state.slug}/SKILL.md · ${actualLines}L`;
+          document.getElementById('forge-output-md').textContent = md;
+          document.getElementById('forge-drawer-summary').innerHTML = `
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-500">Order:</span>
+              <span class="font-mono text-[11px] text-accent">${state.ordered[0]}</span>
+              <span class="font-mono text-[11px] text-zinc-500">→ Exit Gate →</span>
+              <span class="font-mono text-[11px] text-emeraldDot">${state.ordered[1]}</span>
+            </div>
+            <div class="text-[11px] text-zinc-400">
+              Enforces <span class="font-mono text-zinc-200">vishnu/fusion-spec</span>: Safety &gt; Project Tokens &gt; Budget &gt; Unified Output.
+            </div>
+          `;
+        }
+      }
+    }
+
     function renderGraph() {
       const focusId = hoveredId || selectedId;
+      const forgeState = computeForgeState();
+      const slot1Id = forgeSlots[0];
+      const compatibleWithSlot1 = forgeMode && slot1Id ? getCompatibleNeighbors(slot1Id) : new Set();
+
       const visibleIds = new Set(
         filteredSkills()
           .filter(s => graphCategory === 'All' || s.category === graphCategory)
@@ -687,19 +1208,24 @@
         if (!fromSkill || !toSkill) return '';
 
         const geom = computeEdgeGeometry(fromSkill, toSkill);
-        const active = edge.from === focusId || edge.to === focusId;
+        const isFusedPairEdge = forgeSlots[0] && forgeSlots[1] &&
+          ((edge.from === forgeSlots[0] && edge.to === forgeSlots[1]) || (edge.from === forgeSlots[1] && edge.to === forgeSlots[0]));
+        const isSlot1Edge = forgeMode && slot1Id && (edge.from === slot1Id || edge.to === slot1Id);
+        const active = isFusedPairEdge || isSlot1Edge || edge.from === focusId || edge.to === focusId;
         const matchesFilter = visibleIds.has(edge.from) && visibleIds.has(edge.to);
         const labelW = edge.label.length * 6.8 + 18;
+        const strokeColor = isFusedPairEdge ? '#34D399' : (active ? '#818CF8' : '#3F3F46');
+        const markerId = isFusedPairEdge ? 'arrow-emerald' : (active ? 'arrow-active' : 'arrow-muted');
         return `
-          <g class="graph-edge-group" style="opacity: ${matchesFilter ? (active ? 1 : 0.35) : 0.08};">
+          <g class="graph-edge-group" style="opacity: ${matchesFilter ? (active ? 1 : (forgeMode && slot1Id ? 0.16 : 0.35)) : 0.08};">
             <path d="${geom.path}"
                   class="${active ? 'edge-flow-active' : ''}"
-                  stroke="${active ? '#818CF8' : '#3F3F46'}"
-                  stroke-width="${active ? '1.75' : '1'}"
+                  stroke="${strokeColor}"
+                  stroke-width="${active ? '1.85' : '1'}"
                   ${!active && edge.dashed ? 'stroke-dasharray="4 4"' : ''}
-                  marker-end="url(#${active ? 'arrow-active' : 'arrow-muted'})" />
+                  marker-end="url(#${markerId})" />
             <rect x="${geom.lx - labelW / 2}" y="${geom.ly - 11}" width="${labelW}" height="22" rx="4"
-                  fill="#0D0E11" stroke="${active ? '#818CF8' : '#27272A'}" stroke-width="1" />
+                  fill="#0D0E11" stroke="${strokeColor === '#3F3F46' ? '#27272A' : strokeColor}" stroke-width="1" />
             <text x="${geom.lx}" y="${geom.ly + 4}" text-anchor="middle"
                   fill="${active ? '#E4E4E7' : '#A1A1AA'}"
                   font-family="JetBrains Mono, monospace" font-size="10.5">${edge.label}</text>
@@ -711,12 +1237,34 @@
         const p = skill.nodePos;
         const isSelected = skill.id === selectedId;
         const isHovered = skill.id === hoveredId;
+        const slotIdx = forgeSlots.indexOf(skill.id);
+        const isCompatible = compatibleWithSlot1.has(skill.id);
         const isConnected = CONNECTIONS.some(c =>
           (c.from === focusId && c.to === skill.id) || (c.to === focusId && c.from === skill.id)
         );
         const matchesFilter = visibleIds.has(skill.id);
-        const opacity = !matchesFilter ? 0.18 : (isSelected || isHovered || isConnected ? 1 : 0.65);
+
+        let opacity = 0.65;
+        if (!matchesFilter) opacity = 0.18;
+        else if (forgeMode && slot1Id) opacity = (slotIdx !== -1 || isCompatible || isHovered) ? 1 : 0.28;
+        else if (isSelected || isHovered || isConnected) opacity = 1;
+
         const catStyle = CATEGORY_STYLES[skill.category] || CATEGORY_STYLES.Skill;
+        const cardBorder = slotIdx === 0
+          ? 'bg-indigo-500/15 border-accent shadow-lg shadow-indigo-500/15'
+          : slotIdx === 1
+            ? 'bg-emerald-500/10 border-emeraldDot shadow-lg shadow-emerald-500/10'
+            : isSelected
+              ? 'bg-indigo-500/10 border-accent/70'
+              : isCompatible
+                ? 'bg-card border-indigo-400/50 hover:border-accent'
+                : 'bg-card/90 border-outline hover:border-zinc-500';
+
+        const actionBadge = slotIdx !== -1
+          ? `<button type="button" onclick="event.stopPropagation(); clearForgeSlot(${slotIdx})" class="font-mono text-[10px] px-1.5 py-0.5 rounded ${slotIdx === 0 ? 'bg-accent/20 text-accent' : 'bg-emerald-500/20 text-emeraldDot'} hover:opacity-80">SLOT ${slotIdx + 1} ×</button>`
+          : (forgeMode && (!slot1Id || isCompatible))
+            ? `<button type="button" onclick="event.stopPropagation(); slotSkillForForge('${skill.id}')" class="font-mono text-[10px] px-1.5 py-0.5 rounded border border-accent/40 bg-indigo-500/15 text-accent hover:bg-indigo-500/30">+ Fuse</button>`
+            : (isSelected ? '<span class="font-mono text-[10px] text-accent">selected</span>' : '');
 
         return `
           <div
@@ -724,13 +1272,7 @@
             tabindex="0"
             data-skill-id="${skill.id}"
             style="left: ${p.x}px; top: ${p.y}px; width: ${p.w}px; height: ${p.h}px; opacity: ${opacity};"
-            class="graph-node-card absolute text-left p-3.5 rounded-md border flex flex-col justify-between ${
-              isSelected
-                ? 'bg-indigo-500/15 border-accent shadow-lg shadow-indigo-500/15'
-                : isHovered
-                  ? 'bg-card border-zinc-500 shadow-md'
-                  : 'bg-card/90 border-outline hover:border-zinc-500'
-            }"
+            class="graph-node-card absolute text-left p-3.5 rounded-md border flex flex-col justify-between ${cardBorder}"
           >
             <div class="flex items-center justify-between gap-2 w-full">
               <div class="flex items-center gap-2 min-w-0">
@@ -740,15 +1282,16 @@
               <span class="font-mono text-[11px] text-zinc-400 tabular-nums shrink-0">${skill.lines}L</span>
             </div>
             <p class="text-xs text-zinc-400 line-clamp-2 leading-snug">${skill.summary}</p>
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="font-mono text-[10px] px-1.5 py-0.5 rounded border ${catStyle.badge}">${skill.category}</span>
-              ${isSelected ? '<span class="font-mono text-[10px] text-accent">selected</span>' : ''}
+              ${actionBadge}
             </div>
           </div>
         `;
       }).join('');
 
       applyGraphTransform();
+      renderFusionDock(forgeState);
 
       const active = skillMap.get(selectedId) || skills[0];
       const out = CONNECTIONS.filter(c => c.from === active.id).map(c => ({ id: c.to, dir: '→', label: c.label }));

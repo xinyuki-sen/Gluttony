@@ -48,12 +48,14 @@ skills/<skill-name>/
 
 - Ecosystem patterns from 8 reference repos: [ecosystem-repos.md](./references/ecosystem-repos.md)
 - Trigger evals & cross-platform paths: [eval-and-validation.md](./references/eval-and-validation.md)
+- Multi-skill composition & conflict resolution: [fusion-spec.md](./references/fusion-spec.md)
 
 ---
 
 ## Creation & Enhancement Workflow
 
 ### Step 1: Define Scope, Triggers & Non-Triggers
+- **Intake Gate (Gluttony):** Before scaffolding a new skill, pass the Novelty Test and 6-item checklist in [skill-gate.md](../../docs/skill-gate.md).
 - **Problem:** What recurring mistake or multi-step workflow does this solve?
 - **Should-Trigger:** 3–5 concrete user intents that must activate this skill.
 - **Should-Not-Trigger:** Adjacent tasks that belong to other skills (prevents over-triggering).
@@ -85,3 +87,4 @@ Confirm all checks pass:
 - `description` length (10–1,024) and `compatibility` length (≤ 500)
 - `SKILL.md` line budget (< 500 max, < 200 recommended)
 - All relative `./references/`, `./scripts/`, and `./assets/` links resolve to real files
+- Non-vendored content checks: `## When Not to Trigger` + verification section present, generic-phrase lint (`WARN`), and `references/eval_set.json` (`WARN` in `validate_skill.py`, `ERROR` for new skills in `scripts/repo-checks.py`)

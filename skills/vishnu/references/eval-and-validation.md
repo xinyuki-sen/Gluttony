@@ -37,3 +37,21 @@ To prevent **under-triggering** (agent misses the skill) and **over-triggering**
 | **GitHub Copilot** | `.github/skills/<name>/SKILL.md` | `~/.copilot/skills/<name>/SKILL.md` |
 | **OpenAI Codex / `npx skills`** | `skills/<name>/SKILL.md` | `~/.codex/skills/<name>/SKILL.md` |
 | **Universal (MCP)** | Any repo path exposed via `search_skills` / `get_skill` | Same |
+
+---
+
+## 3. Automated Validator Checks (`validate_skill.py`)
+
+Run `python skills/vishnu/scripts/validate_skill.py skills/<skill-name>` before
+committing any skill change. Warnings never fail the exit code (exit `0`);
+errors fail with exit `1`.
+
+- **Structural checks (all skills):**
+  - Valid YAML frontmatter (`name` 1–64 chars matching folder, `description` 10–1,024 chars, optional `compatibility` ≤ 500 chars) and nested `metadata:` scalars (`status`, `vendored`).
+  - Line budget: `< 500` lines max (`ERROR`), `< 200` lines recommended (`WARN`).
+  - Relative links (`./references/...`, `./scripts/...`) must resolve to real files.
+- **Content checks (non-vendored skills only):**
+  - **Generic-phrase lint (`WARN`):** Flags filler phrases in the `SKILL.md` body (e.g., *"write clean code"*, *"follow best practices"*). Frontmatter `description` is excluded.
+  - **Required sections (`ERROR`):** Body must include a non-trigger boundary section (`## When Not to Trigger` / `Should-Not-Trigger`) and a verification section (`Verification` / `Validate` / `Checklist`).
+  - **Trigger eval set (`WARN` in `validate_skill.py`):** Checks for `references/eval_set.json` with ≥ 3 positive and ≥ 3 negative cases. Missing `eval_set.json` is a warning in `validate_skill.py` (grandfathered for existing skills) and enforced as an error for new skills by `scripts/repo-checks.py`.
+- **Vendored exemption:** Skills with a `CREDITS.md` file in their folder or `metadata.vendored: true` in frontmatter are automatically exempt from content checks so upstream files never need to diverge.

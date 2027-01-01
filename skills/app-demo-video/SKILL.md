@@ -74,6 +74,14 @@ Always run these checks before presenting the final video:
 
 ---
 
+## When Not to Trigger
+
+- Do not trigger when the user only wants to export, render, or pass props to an existing Remotion composition (route directly to `remotion-render`).
+- Do not trigger for static screenshots, single UI mockups, or frontend layout/UX implementation (route to `uxpeak-frontend-design`).
+- Do not trigger for recording flows against production user data or live customer accounts; synthetic/test data only.
+
+---
+
 ## Companion Skills & Credits
 
 - **`remotion-render`** ([../remotion-render/SKILL.md](../remotion-render/SKILL.md)) — Official Remotion rendering skill from [remotion-dev/skills](https://github.com/remotion-dev/skills) (Remotion License). Use it alongside Step 4 for `npx remotion render` flags, input props, license key handling, and still/OpenTimelineIO exports.

@@ -28,6 +28,8 @@ jobs:
             echo "Validating $dir"
             python skills/vishnu/scripts/validate_skill.py "$dir"
           done
+      - name: Run repo governance checks
+        run: python scripts/repo-checks.py
       - name: Verify dist bundle is up to date
         run: |
           python scripts/bundle.py

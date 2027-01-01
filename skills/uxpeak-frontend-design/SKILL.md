@@ -94,6 +94,14 @@ Polished happy-path mocks fail when real state changes happen. Maintain four gua
 
 ---
 
+## When Not to Trigger
+
+- Do not trigger for backend APIs, database schemas, auth/RLS rules, or security threat modeling (route to `appsec-threat-audit`).
+- Do not trigger for pure accessibility/performance line-by-line code audits without design or flow changes (route to `web-design-guidelines`).
+- Do not trigger for screen-recorded product demo videos or Remotion rendering (route to `app-demo-video` or `remotion-render`).
+
+---
+
 ## Companion Skills & Credits
 
 - **`web-design-guidelines`** ([../web-design-guidelines/SKILL.md](../web-design-guidelines/SKILL.md)) — Official Web Interface Guidelines audit skill by **Vercel Labs** ([vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)). Use alongside this skill for line-by-line accessibility, focus-state, performance, and UX compliance reviews.

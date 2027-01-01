@@ -83,6 +83,14 @@ Always run these checks before presenting the final video:
 
 ---
 
+## When Not to Trigger
+
+- Do not trigger when the user only wants to export, render, or pass props to an existing Remotion composition (route directly to `remotion-render`).
+- Do not trigger for static screenshots, single UI mockups, or frontend layout/UX implementation (route to `uxpeak-frontend-design`).
+- Do not trigger for recording flows against production user data or live customer accounts; synthetic/test data only.
+
+---
+
 ## Companion Skills & Credits
 
 - **`remotion-render`** ([../remotion-render/SKILL.md](../remotion-render/SKILL.md)) — Official Remotion rendering skill from [remotion-dev/skills](https://github.com/remotion-dev/skills) (Remotion License). Use it alongside Step 4 for `npx remotion render` flags, input props, license key handling, and still/OpenTimelineIO exports.
@@ -176,6 +184,14 @@ For any audit or threat model, output:
 | **High** | Authenticated exploit, cross-tenant IDOR, or missing RLS write/read check | User B can read/edit User A's records; SSRF to internal metadata |
 | **Medium** | Conditional exploit, missing defense-in-depth, or limited-scope impact | Missing HSTS/CSP header, weak rate limit, permissive CORS without credentials |
 | **Low** | Hardening gap or informational weakness with minimal direct exploitability | Verbose error detail in non-prod path, missing `noopener` on static link |
+
+---
+
+## When Not to Trigger
+
+- Do not trigger for routine package version bumps, standalone CVE lookups ("does package X have a CVE?"), or syntax/lint fixes with no auth, data-exposure, or trust-boundary impact. Dependency review as part of a full audit remains in scope.
+- Do not trigger for UI layout, visual hierarchy, or accessibility reviews (route to `uxpeak-frontend-design` or `web-design-guidelines`).
+- Do not treat this skill as a live penetration test or compliance certification; it is a code-and-architecture audit grounded in readable files.
 
 ---
 
@@ -368,6 +384,14 @@ Polished happy-path mocks fail when real state changes happen. Maintain four gua
 
 ---
 
+## When Not to Trigger
+
+- Do not trigger for backend APIs, database schemas, auth/RLS rules, or security threat modeling (route to `appsec-threat-audit`).
+- Do not trigger for pure accessibility/performance line-by-line code audits without design or flow changes (route to `web-design-guidelines`).
+- Do not trigger for screen-recorded product demo videos or Remotion rendering (route to `app-demo-video` or `remotion-render`).
+
+---
+
 ## Companion Skills & Credits
 
 - **`web-design-guidelines`** ([../web-design-guidelines/SKILL.md](../web-design-guidelines/SKILL.md)) — Official Web Interface Guidelines audit skill by **Vercel Labs** ([vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)). Use alongside this skill for line-by-line accessibility, focus-state, performance, and UX compliance reviews.
@@ -411,12 +435,14 @@ skills/<skill-name>/
 
 - Ecosystem patterns from 8 reference repos: [ecosystem-repos.md](./references/ecosystem-repos.md)
 - Trigger evals & cross-platform paths: [eval-and-validation.md](./references/eval-and-validation.md)
+- Multi-skill composition & conflict resolution: [fusion-spec.md](./references/fusion-spec.md)
 
 ---
 
 ## Creation & Enhancement Workflow
 
 ### Step 1: Define Scope, Triggers & Non-Triggers
+- **Intake Gate (Gluttony):** Before scaffolding a new skill, pass the Novelty Test and 6-item checklist in [skill-gate.md](../../docs/skill-gate.md).
 - **Problem:** What recurring mistake or multi-step workflow does this solve?
 - **Should-Trigger:** 3–5 concrete user intents that must activate this skill.
 - **Should-Not-Trigger:** Adjacent tasks that belong to other skills (prevents over-triggering).
@@ -448,6 +474,7 @@ Confirm all checks pass:
 - `description` length (10–1,024) and `compatibility` length (≤ 500)
 - `SKILL.md` line budget (< 500 max, < 200 recommended)
 - All relative `./references/`, `./scripts/`, and `./assets/` links resolve to real files
+- Non-vendored content checks: `## When Not to Trigger` + verification section present, generic-phrase lint (`WARN`), and `references/eval_set.json` (`WARN` in `validate_skill.py`, `ERROR` for new skills in `scripts/repo-checks.py`)
 
 ---
 

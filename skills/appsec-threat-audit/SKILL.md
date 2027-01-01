@@ -94,6 +94,14 @@ For any audit or threat model, output:
 
 ---
 
+## When Not to Trigger
+
+- Do not trigger for routine package version bumps, standalone CVE lookups ("does package X have a CVE?"), or syntax/lint fixes with no auth, data-exposure, or trust-boundary impact. Dependency review as part of a full audit remains in scope.
+- Do not trigger for UI layout, visual hierarchy, or accessibility reviews (route to `uxpeak-frontend-design` or `web-design-guidelines`).
+- Do not treat this skill as a live penetration test or compliance certification; it is a code-and-architecture audit grounded in readable files.
+
+---
+
 ## Companion Skills & Credits
 
 - **Grim Prompter** — Evidence-grounded, read-only audit rules in Section 1.

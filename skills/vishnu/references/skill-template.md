@@ -22,6 +22,10 @@ One-sentence summary of the outcome this skill guarantees.
 2. **Step Two:** ...
 3. **Verify:** Confirm the result by ...
 
+## When Not to Trigger
+
+- Do not use for ... (route to `<other-skill>` instead).
+
 ## Rules & Constraints
 
 - Always ...

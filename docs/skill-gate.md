@@ -1,0 +1,66 @@
+# Skill Intake Gate
+
+Every skill in Gluttony competes for startup index tokens and maintenance attention. A skill must earn its slot before it is added to `skills/`.
+
+---
+
+## The Novelty Test
+
+Ask one question before writing a single line:
+
+> **"Would a competent model produce the same result WITHOUT this skill?"**
+
+If **yes** → the skill is generic filler. Do not add it (or delete it).
+
+A skill only earns its place if it encodes at least one of:
+- **Your preferences** ("in my repos, use Drizzle not Prisma, because…")
+- **Your constraints** (your design tokens, your stack, your team's non-negotiable rules)
+- **A procedure the model wouldn't run on its own** (verify X, check Y, cite Z)
+- **A hard-won lesson** (a mistake you kept making until you wrote it down)
+
+---
+
+## Intake Gate Checklist
+
+All **6** tests must pass before a new skill is committed:
+
+| # | Test | Pass Condition |
+| :--- | :--- | :--- |
+| 1 | **Repetition** | Have I hit this problem **≥ 3 times**? |
+| 2 | **Durability** | Will I still need it when models get 2× better? (Skills encoding "how to code" die; skills encoding "my choices" survive.) |
+| 3 | **Triggerability** | Can I write **3 concrete trigger prompts** AND **3 non-trigger prompts**? |
+| 4 | **Cluster fit** | Does it slot into an existing cluster in [cluster-map.md](./cluster-map.md), or genuinely justify a new one? |
+| 5 | **Verifiability** | Does it end in something checkable (a test, a citation, a diff), not vibes? |
+| 6 | **Novelty diff** | Run the task with and without the skill — is the output meaningfully different? |
+
+---
+
+## Graduated `eval_set.json` Policy
+
+- **New skills (hard requirement):** Every new non-vendored skill must include `references/eval_set.json` with `>= 3` positive (`"should_trigger": true`) and `>= 3` negative (`"should_trigger": false`) cases. `scripts/repo-checks.py` fails CI (`ERROR`) if it is missing.
+- **Grandfathered skills (warning only):** The 4 original non-vendored skills (`vishnu`, `appsec-threat-audit`, `uxpeak-frontend-design`, `app-demo-video`) are grandfathered in `scripts/repo-checks.py` (`GRANDFATHERED_NO_EVAL`) so `validate_skill.py` emits a `WARN` without blocking CI. This list should shrink over time as eval sets are authored for each skill.
+- **Vendored skills:** Skills with `CREDITS.md` or `metadata.vendored: true` are exempt.
+
+---
+
+## Candidate Skill Intake Template
+
+Copy and fill this out before scaffolding `skills/<skill-name>/`:
+
+```markdown
+## Candidate Skill: `<skill-name>`
+- **Cluster:** <meta-authoring | ship-quality-software | ship-good-ui | communicate | new (justify)>
+- **Problem repeated (≥ 3×):**
+- **What fails without this skill (Novelty diff):**
+- **Durable choices / constraints encoded:**
+- **Verification step at the end:**
+- **3 Should-Trigger prompts:**
+  1.
+  2.
+  3.
+- **3 Should-Not-Trigger prompts (and where they route):**
+  1.
+  2.
+  3.
+- **Overlap check:** < 30% overlap with existing skills? (If > 30%, merge instead.)
+```

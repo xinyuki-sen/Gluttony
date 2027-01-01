@@ -28,10 +28,18 @@ A curated collection of reusable AI agent skills (`SKILL.md`), organized by cate
 
 ## Tooling
 
-- **Validate all skills:** `powershell -ExecutionPolicy Bypass -File scripts/validate-all.ps1` (runs `skills/vishnu/scripts/validate_skill.py` on every folder in `skills/`).
+- **Validate all skills & repo checks:** `powershell -ExecutionPolicy Bypass -File scripts/validate-all.ps1` (runs `skills/vishnu/scripts/validate_skill.py` on every folder in `skills/` and `scripts/repo-checks.py`).
+- **Repo governance checks (cap, clusters, eval gate):** `python scripts/repo-checks.py`.
+- **Quarterly audit report:** `python scripts/audit-report.py` (prints status, line count, git age, cluster, and cap usage).
 - **Bundle for web chatbots:** `python scripts/bundle.py` (generates [`dist/INDEX.md`](./dist/INDEX.md) and [`dist/gluttony-pack.md`](./dist/gluttony-pack.md)).
 - **Sync to local agents:** `powershell -ExecutionPolicy Bypass -File scripts/sync-local.ps1` (links `skills/*` via directory junctions into Antigravity, Claude Code, Codex/OpenCode, and Cursor).
 - **Install Git hooks:** `powershell -ExecutionPolicy Bypass -File scripts/install-hooks.ps1` (runs validation on `pre-commit` and local sync on `post-commit` / `post-merge`).
+
+## Curation & Governance
+
+- **Intake Gate & Novelty Test:** [`docs/skill-gate.md`](./docs/skill-gate.md) — 6-test checklist, candidate template, and graduated `eval_set.json` policy.
+- **Cluster Map & 15-Skill Cap:** [`docs/cluster-map.md`](./docs/cluster-map.md) — cluster assignments, `>30%` merge-over-add rule, and 90-day deprecation policy.
+- **Quarterly Audit Ritual:** [`docs/quarterly-audit.md`](./docs/quarterly-audit.md) — periodic review checklist and keep/tighten/merge/deprecate/kill rules.
 
 ## Structure
 

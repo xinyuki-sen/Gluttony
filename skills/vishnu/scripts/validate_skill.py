@@ -3,16 +3,33 @@
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
 
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 LINK_RE = re.compile(r"\[[^\]]+\]\((\./[^)#]+)\)")
+NON_TRIGGER_RE = re.compile(
+    r"(?im)^(?:#{1,6}\s+.*(?:when not to (?:trigger|use)|should[- ]not[- ]trigger|non[- ]triggers?)|(?:-\s*)?\*\*should[- ]not[- ]trigger)"
+)
+VERIFICATION_RE = re.compile(
+    r"(?im)^#{1,6}\s+.*(?:verif(?:y|ication)|validat(?:e|ion)|checklist)"
+)
+GENERIC_PHRASES = (
+    "write clean code",
+    "follow best practices",
+    "handle errors appropriately",
+    "use appropriate naming",
+    "ensure high quality",
+    "follow industry standards",
+    "write maintainable code",
+    "keep code modular",
+)
 
 
 def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
-    """Extract top-level YAML frontmatter scalars and return (fields, body)."""
+    """Extract top-level YAML frontmatter scalars and nested metadata: keys."""
     lines = text.splitlines()
     if not lines or lines[0].strip() != "---":
         raise ValueError("SKILL.md must start with '---' YAML frontmatter.")
@@ -41,12 +58,18 @@ def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
     for raw in fm_lines:
         if not raw.strip() or raw.lstrip().startswith("#"):
             continue
+        nested_match = re.match(r"^[ \t]+([a-zA-Z0-9_-]+):\s*(.*)$", raw)
         if not raw.startswith((" ", "\t")) and ":" in raw:
             flush()
             key, val = raw.split(":", 1)
             current_key = key.strip()
             val = val.strip()
             block_lines = [] if val in (">-", ">", "|-", "|", "") else [val]
+        elif current_key == "metadata" and nested_match:
+            n_key = nested_match.group(1).strip()
+            n_val = nested_match.group(2).strip().strip("\"'")
+            if n_key not in fields:
+                fields[n_key] = n_val
         elif current_key is not None and raw.startswith((" ", "\t")):
             if block_lines or raw.strip():
                 block_lines.append(raw)
@@ -67,7 +90,7 @@ def validate_skill(skill_dir: Path) -> tuple[list[str], list[str]]:
     total_lines = len(content.splitlines())
 
     try:
-        fields, _ = parse_frontmatter(content)
+        fields, body = parse_frontmatter(content)
     except ValueError as exc:
         return [str(exc)], warnings
 
@@ -114,6 +137,46 @@ def validate_skill(skill_dir: Path) -> tuple[list[str], list[str]]:
         target = (skill_dir / rel_path).resolve()
         if not target.exists():
             errors.append(f"Broken relative link in SKILL.md: {rel_path}")
+
+    is_vendored = (
+        (skill_dir / "CREDITS.md").is_file()
+        or fields.get("vendored", "").lower() == "true"
+    )
+    if not is_vendored:
+        body_lower = body.lower()
+        for phrase in GENERIC_PHRASES:
+            if phrase in body_lower:
+                warnings.append(
+                    f"Generic filler phrase in body: {phrase!r} (replace with concrete rules)."
+                )
+
+        if not NON_TRIGGER_RE.search(body):
+            errors.append(
+                "Missing non-trigger boundary section (e.g., '## When Not to Trigger' or 'Should-Not-Trigger')."
+            )
+
+        if not VERIFICATION_RE.search(body):
+            errors.append(
+                "Missing verification section (e.g., '## Verification', 'Validate', or 'Checklist')."
+            )
+
+        eval_path = skill_dir / "references" / "eval_set.json"
+        if not eval_path.is_file():
+            warnings.append(
+                "Missing references/eval_set.json (recommended: >= 3 positive and >= 3 negative trigger cases)."
+            )
+        else:
+            try:
+                eval_data = json.loads(eval_path.read_text(encoding="utf-8"))
+                cases = eval_data.get("cases", []) if isinstance(eval_data, dict) else []
+                pos = sum(1 for c in cases if isinstance(c, dict) and c.get("should_trigger") is True)
+                neg = sum(1 for c in cases if isinstance(c, dict) and c.get("should_trigger") is False)
+                if pos < 3 or neg < 3:
+                    errors.append(
+                        f"references/eval_set.json needs >= 3 positive and >= 3 negative cases (found {pos}+/{neg}-)."
+                    )
+            except (OSError, json.JSONDecodeError) as exc:
+                errors.append(f"Invalid JSON in references/eval_set.json: {exc}")
 
     return errors, warnings
 

@@ -12,4 +12,9 @@ Get-ChildItem -Path $RepoSkills -Directory | ForEach-Object {
     }
 }
 
+python (Join-Path $PSScriptRoot "repo-checks.py")
+if ($LASTEXITCODE -ne 0) {
+    $failed = 1
+}
+
 exit $failed

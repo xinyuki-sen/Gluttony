@@ -48,9 +48,12 @@ Perform evidence-grounded security reviews, threat models, and remediation plans
 * **Broken Access Control / IDOR (#1 risk) & RLS / Firestore Rules:**
   - Enforce object-level ownership (`auth.uid() == resource.userId` / membership checks) on every endpoint and table.
   - Never leave RLS disabled or use `USING (true)` / `WITH CHECK (true)` on `INSERT`/`UPDATE`/`DELETE`.
-* **Injection & File Uploads:**
+* **Injection, SSRF & File Uploads:**
   - Use parameterized queries / ORMs; use strict allowlists for dynamic table/column/sort names.
+  - **SSRF (Server-Side Request Forgery):** Never fetch user-supplied URLs without strict scheme (`https` only), hostname allowlists, and DNS-resolution blocking of private/loopback/link-local/cloud-metadata IPs (`127.0.0.0/8`, `10.0.0.0/8`, `169.254.169.254`, `::1`); disable HTTP redirects or re-validate on each hop.
   - Validate upload MIME/magic bytes, rename files, store outside executable web roots (prevent shell upload → RCE), and disable external entities in XML parsers (XXE).
+* **Dependencies & Supply Chain:**
+  - Inspect lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `uv.lock`, `go.mod`) for known CVEs, unmaintained/abandoned packages, typosquatting, and risky `postinstall` lifecycle scripts.
 * **Passwords & Secrets:**
   - Hash passwords (never encrypt) with per-user random salt + slow memory-hard algorithm (**Argon2** or **bcrypt**).
   - Keep secrets in backend secret managers; set **budget caps and billing alerts** on paid AI/cloud APIs.
@@ -77,5 +80,12 @@ When writing or planning security tests (e.g., Vitest + local Supabase/Firebase 
 
 For any audit or threat model, output:
 1. **Scope & Inspection Coverage:** Files read (with line ranges), unread/skipped areas, and unmapped trust boundaries.
-2. **Findings (by Layer / Threat):** Exact `file:line` citation, prerequisite, affected asset, existing controls, and proposed mitigation.
+2. **Findings (by Layer / Threat):** Exact `file:line` citation, four-level severity (**Critical / High / Medium / Low**), prerequisite, affected asset, existing controls, and proposed mitigation.
 3. **Verification Plan:** Concrete, falsifiable tests (marked `not_run` unless actually executed).
+
+---
+
+## Companion Skills & Credits
+
+- **Grim Prompter** — Evidence-grounded, read-only audit rules in Section 1.
+- **Trail of Bits** ([trailofbits/skills](https://github.com/trailofbits/skills), CC BY-SA 4.0) — Recommended upstream reference for deep `supply-chain-risk-auditor` and `insecure-defaults` workflows.

@@ -49,6 +49,7 @@ Generate narration **before** finalizing scene durations so visuals never clip o
 
 - **If Automated (Playwright):** Follow [playwright-capture.md](./references/playwright-capture.md) to run the local/staging app, smooth cursor movement, highlight clicks, and record each scene at `1920x1080` (or `1280x720` @ 2x DPR).
 - **If Manual:** Have the user record each scene in **OpenScreen** / **Recordly** / **Capptivo** and place clips in `recordings/scene-01.mp4`, etc.
+- **Test Accounts & Synthetic Data Only:** Always use dedicated test accounts and made-up/synthetic data during capture—never record real user data, production credentials, API keys, or personal emails/phone numbers.
 
 ---
 
@@ -70,3 +71,9 @@ Always run these checks before presenting the final video:
    ```
    Confirm `1920x1080`, `30` or `60` fps, `aac` audio stream present, and total duration matches `storyboard.json`.
 2. **Visual spot-check:** Extract 4–6 keyframes (`ffmpeg -i out/demo-final.mp4 -vf fps=1/15 out/thumb-%02d.png`) and inspect them with `read_file` to verify text legibility, framing, and caption placement.
+
+---
+
+## Companion Skills & Credits
+
+- **`remotion-render`** ([../remotion-render/SKILL.md](../remotion-render/SKILL.md)) — Official Remotion rendering skill from [remotion-dev/skills](https://github.com/remotion-dev/skills) (Remotion License). Use it alongside Step 4 for `npx remotion render` flags, input props, license key handling, and still/OpenTimelineIO exports.

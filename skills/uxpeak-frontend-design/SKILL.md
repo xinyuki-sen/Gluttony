@@ -36,7 +36,7 @@ Practical, engineering-ready UI/UX principles synthesized from 15 deep UI/UX bre
 - **Cut steps & declutter lists:** Open directly onto the primary task when one workflow dominates; replace multi-screen wizards with inline controls or a physics-based bottom sheet. Replace per-row drag handles with a single `Reorder` button that opens a dedicated reorder sheet.
 - **Card vs. Compact List toggle & 1-tap presets:** Offer a lightweight view switcher for dense records, and pair 1-tap preset chips alongside manual numeric inputs.
 - **Four button states & tactile feedback:** Design `idle`, `loading`, `success`, and `error` states for every primary action. Add subtle press feedback (`scale(0.97)` or physical bottom-shadow press), set `transform-origin` to the trigger element for menus/popovers, and roll changing totals *after* sheets dismiss (never while typing).
-- **Intentional haptics & system accessibility:** Map distinct haptics to outcomes without buzzing every button or stacking two haptics simultaneously. Respect `prefers-reduced-motion` (freeze ambient shaders/rolling numbers), `prefers-reduced-transparency` (solidify glass), OS Dynamic Type (stack horizontal rows vertically at max size), and keep auto-focus from stealing screen-reader focus past the screen title. Use proven primitives (Vaul, Radix, Sonner, Motion, native pickers) instead of brittle custom drawers.
+- **Intentional haptics & system accessibility:** Map distinct haptics to outcomes without buzzing every button or stacking two haptics simultaneously. Respect `prefers-reduced-motion` (freeze ambient shaders/rolling numbers), `prefers-reduced-transparency` (solidify glass), OS Dynamic Type (stack horizontal rows vertically at max size), verify WCAG contrast ratios (`>= 4.5:1` normal text, `>= 3:1` large text/UI), and ensure full keyboard navigation + visible focus rings (`focus-visible`) without auto-focus stealing screen-reader focus past the screen title. Use proven primitives (Vaul, Radix, Sonner, Motion, native pickers) instead of brittle custom drawers.
 
 ---
 
@@ -88,6 +88,12 @@ Polished happy-path mocks fail when real state changes happen. Maintain four gua
 - [ ] One clear hero focus per screen (squint test), concentric radii (`outer - padding`), `tabular-nums` on dynamic numbers, matching icon/font geometry?
 - [ ] External field labels, field-matched keyboards, `onBlur` validation, autosave, and `1–10s` layout-matched skeletons?
 - [ ] Primary CTA comfortable in thumb zone and above soft keyboard; 4 button states (`idle/loading/success/error`) + `Undo` on accidental actions?
-- [ ] Reduced motion, reduced transparency, Dynamic Type max-size stacking, and screen-reader title focus verified?
+- [ ] Reduced motion, reduced transparency, WCAG contrast, keyboard navigation / `focus-visible`, Dynamic Type max-size stacking, and screen-reader title focus verified?
 - [ ] Every empty, offline, loading, and failure state gives exact reason + recovery action (no dead ends)?
 - [ ] Nav bar, back buttons, and status pills consistent from Screen 1 to Screen N; onboarding answers echo on plan/paywall?
+
+---
+
+## Companion Skills & Credits
+
+- **`web-design-guidelines`** ([../web-design-guidelines/SKILL.md](../web-design-guidelines/SKILL.md)) — Official Web Interface Guidelines audit skill by **Vercel Labs** ([vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)). Use alongside this skill for line-by-line accessibility, focus-state, performance, and UX compliance reviews.

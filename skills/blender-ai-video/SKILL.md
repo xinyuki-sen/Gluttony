@@ -9,7 +9,7 @@ description: >-
   video sequencer editing. Not for app UI demos or Remotion renders.
 metadata:
   version: "1.0.0"
-  status: draft
+  status: active
   last_reviewed: "2027-01"
   cluster: communicate
 ---

@@ -8,7 +8,7 @@ description: >-
   HTML, CSS, and Rust. Not for security audits, UI design, or debugging-only questions.
 metadata:
   version: "1.0.0"
-  status: draft
+  status: active
   last_reviewed: "2027-01"
   cluster: ship-quality-software
 ---

@@ -64,3 +64,20 @@ Copy and fill this out before scaffolding `skills/<skill-name>/`:
   3.
 - **Overlap check:** < 30% overlap with existing skills? (If > 30%, merge instead.)
 ```
+
+---
+
+## Status Policy (No Decorative Labels)
+
+The `metadata.status` field has exactly **two** meaningful values in Gluttony's tooling:
+
+| Status | Meaning | Tooling behavior |
+| :--- | :--- | :--- |
+| `active` | Passed the intake gate; in service | Bundled into `dist/`, counted toward the 15-skill cap, synced to agents |
+| `deprecated` | Retired via the 90-day rule or quarterly audit | Excluded from `dist/`, not counted toward the cap, kept on disk for history |
+
+Rules:
+
+1. **A skill enters the repo as `active`, only after passing the full intake gate above.** Quarantine happens *before* entry, not after — there is no probationary status.
+2. **Do not use `draft` or any other value.** `bundle.py` and `repo-checks.py` only act on `deprecated`. A label no tool honors is a false signal — worse than no label.
+3. **Lifecycle:** `active → deprecated` (90-day no-use rule, quarterly audit). Reactivation (`deprecated → active`) requires renewed use found at audit time.

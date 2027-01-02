@@ -1,0 +1,37 @@
+{
+  "skill": "blender-ai-video",
+  "cases": [
+    {
+      "prompt": "Use my low-poly Blender scene as a camera reference for an AI cinematic video — set up the pipeline.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Help me record smooth handheld camera movement in Blender and export it as an AI video reference.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Convert this image sequence to MP4 in Blender's Video Sequencer.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "The AI video generator keeps sliding the character's feet — how do I enforce motion invariants?",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Make a demo video of my web app's checkout flow.",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Render this Remotion composition to MP4 with audio.",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Audit my Firebase auth rules for vulnerabilities.",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Refactor this TypeScript module into smaller files.",
+      "should_trigger": false
+    }
+  ]
+}

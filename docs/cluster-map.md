@@ -11,9 +11,9 @@ Gluttony enforces a **hard cap of 15 active skills** (`scripts/repo-checks.py`).
 | Cluster | Purpose | Active Skills |
 | :--- | :--- | :--- |
 | **`meta-authoring`** | Author, validate, and benchmark skills | `vishnu` |
-| **`ship-quality-software`** | Threat modeling, AppSec, and adversarial verification | `appsec-threat-audit` |
+| **`ship-quality-software`** | Threat modeling, AppSec, code craft/restructuring, and adversarial verification | `appsec-threat-audit`, `code-craft` |
 | **`ship-good-ui`** | UI/UX craft, design tokens, and web guidelines compliance | `uxpeak-frontend-design`, `web-design-guidelines` *(vendored)* |
-| **`communicate`** | Product demo capture, scripting, and Remotion rendering | `app-demo-video`, `remotion-render` *(vendored)* |
+| **`communicate`** | Product demo capture, scripting, Remotion rendering, and Blender AI video pipelines | `app-demo-video`, `remotion-render` *(vendored)*, `blender-ai-video` |
 
 ---
 

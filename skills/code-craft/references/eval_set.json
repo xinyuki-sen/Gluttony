@@ -1,0 +1,37 @@
+{
+  "skill": "code-craft",
+  "cases": [
+    {
+      "prompt": "Review this 600-line Python module and reorganize it into smaller focused files.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Refactor my TypeScript codebase — split god files, kill duplicated logic, fix naming.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Clean up this Rust crate: consistent naming, proper error handling, remove dead code.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Write a new React module with clean structure — no AI slop, no placeholder stubs.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Audit my Firebase auth rules and threat-model this API.",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Design a better onboarding flow and audit its accessibility.",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Why is my pytest suite failing on this one test?",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Make a demo video of my app's checkout flow.",
+      "should_trigger": false
+    }
+  ]
+}

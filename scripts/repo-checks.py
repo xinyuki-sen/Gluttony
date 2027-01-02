@@ -24,10 +24,12 @@ ACTIVE_SKILL_CAP = 15
 CLUSTER_MAP: dict[str, str] = {
     "vishnu": "meta-authoring",
     "appsec-threat-audit": "ship-quality-software",
+    "code-craft": "ship-quality-software",
     "uxpeak-frontend-design": "ship-good-ui",
     "web-design-guidelines": "ship-good-ui",
     "app-demo-video": "communicate",
     "remotion-render": "communicate",
+    "blender-ai-video": "communicate",
 }
 
 # Existing non-vendored skills grandfathered for missing references/eval_set.json

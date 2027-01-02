@@ -1,22 +1,54 @@
 # Remotion Composition & FFmpeg Assembly
 
-## 1. Remotion Composition Pattern
+## 1. Stage Assets in `public/`
 
-Wrap each recorded clip in a clean, branded presentation layer instead of showing raw full-bleed browser chrome:
+Remotion's `staticFile()` resolves relative to `public/`. Stage logos, `audio/`, `sfx/`, `screens/`, and `recordings/` into `public/` before rendering. On Windows PowerShell where `.ps1` execution is disabled, invoke `npm.cmd` and `npx.cmd`, and run `npx.cmd remotion browser ensure` if the headless shell is not yet installed.
 
-- **Outer Canvas:** `1920x1080` with `brand.backgroundGradient`.
-- **Device/Window Frame:** Centered `88%` width, `borderRadius: 16px`, subtle drop shadow (`0 24px 60px rgba(0,0,0,0.45)`), optional macOS-style traffic-light header bar.
-- **Dynamic Zoom/Pan:** Use Remotion's `interpolate()` + `spring()` on `transform: scale(...) translate(...)` driven by the `zoom` timestamps in `storyboard.json`.
-- **Synced Captions:** Render bottom-third pill captions (`rgba(15, 23, 42, 0.85)` backdrop, crisp white sans-serif text) using the `caption` field per scene.
+## 2. Format A: Guided Walkthrough (30 fps)
 
-Render the visual track (or full composition) with:
+Wrap each recorded clip in a branded presentation layer instead of showing raw full-bleed browser chrome:
+
+- **Outer Canvas:** `1920x1080` @ `30 fps` with `brand.backgroundGradient`.
+- **Device/Window Frame:** Centered `88%` width (`borderRadius: 16px`, `0 24px 60px rgba(0,0,0,0.45)`) for desktop, or a split-screen layout with a role badge/caption on the left and a rounded mobile bezel on the right.
+- **Load-Flash Trim & Audio Sync (No FFmpeg Required):** Pass `startFrom={Math.round(0.6 * fps)}` to `<OffthreadVideo>` to skip Playwright's initial page-load flash, and mount `<Audio src={staticFile(scene.audioPath)} />` inside each `<Sequence>`.
+- **Dynamic Zoom/Pan & Captions:** Use `interpolate()` + `spring()` on `transform: scale(...) translate(...)`, and render bottom-third pill captions using `scene.caption` (never `ttsText`).
+
 ```bash
-npx remotion render src/index.ts DemoVideo out/demo-visual.mp4
+npx remotion render src/index.ts DemoVideo out/demo-final.mp4
 ```
 
-## 2. Audio Mixing & Ducking with FFmpeg
+## 3. Format B: Launch Film (60 fps)
 
-Combine the concatenated voiceover track (`audio/vo-full.mp3`) with background music (`audio/bgm.mp3`) ducked to `12%` volume and faded out cleanly at the end:
+For a fast, no-VO hero promo (20–25s @ `60 fps`), structure the composition around discrete `<Sequence>` beats driven by a central constants/beat-map file, pairing 2× Retina static screenshots (`DSF: 2`) with procedural zero-license SFX (`pop.wav`, `click.wav`, `whoosh.wav`, `hit.wav`) and background music faded in/out with `interpolate()`.
+
+## 4. Optional 3D Device Mockups with Three.js (`@remotion/three`)
+
+1. **Install packages** (pin `@react-three/fiber@^8` for React 18 compatibility):
+   ```bash
+   npm install @remotion/three three @types/three @react-three/fiber@^8
+   ```
+2. **Apply texture color-management & sharpness fixes:**
+   Without these three settings, UI textures look washed-out and blurry under 3D lighting and tone mapping:
+   ```tsx
+   const texture = useLoader(THREE.TextureLoader, staticFile(textureUrl));
+   useMemo(() => {
+     texture.colorSpace = THREE.SRGBColorSpace; // prevents washed-out gamma
+     texture.anisotropy = 8;                    // keeps text sharp at oblique angles
+   }, [texture]);
+
+   // Disable tone mapping on the screen plane so UI whites stay true #FFFFFF
+   <meshBasicMaterial map={texture} toneMapped={false} />
+   ```
+   Pair with 2× Retina static screenshots from Playwright Mode B (`DSF: 2`).
+3. **Render with an explicit WebGL backend:**
+   ```bash
+   npx remotion render src/index.ts LaunchFilm out/launch-final.mp4 --gl=angle
+   ```
+   *(If `--gl=angle` fails in a GPU-less container, use `--gl=swiftshader`.)*
+
+## 5. Audio Mixing & Ducking with FFmpeg
+
+Combine the concatenated voiceover track (`audio/vo-full.wav` or `.mp3`) with background music (`audio/bgm.wav` or `.mp3`) ducked to `12%` volume and faded out cleanly at the end:
 
 ```bash
 ffmpeg -y \
@@ -33,7 +65,7 @@ ffmpeg -y \
 
 Replace `DURATION_MINUS_2` with `(totalDurationSec - 2)` from `ffprobe`.
 
-## 3. Quick Concatenate (If Skipping Remotion)
+## 6. Quick Concatenate (If Skipping Remotion)
 
 If you already have polished clips from **OpenScreen** or **Recordly**, concatenate them with `ffmpeg`:
 

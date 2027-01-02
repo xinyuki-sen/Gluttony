@@ -1,0 +1,37 @@
+{
+  "skill": "app-demo-video",
+  "cases": [
+    {
+      "prompt": "Create an AI-narrated product demo video for our web app using Playwright and Remotion.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Make a 20-second 60fps launch film promo from Retina screenshots with procedural SFX and a 3D phone mockup.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Automate screen recording our app flows and combine them with kokoro-onnx voiceover into an MP4.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Help me set up a storyboard.json and Remotion pipeline for an app walkthrough promo video.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Render our existing Remotion composition with custom input props to ProRes.",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Design a responsive landing page hero and pricing cards in Tailwind CSS.",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Record a live walkthrough against our production customer database with real user emails.",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Run a security threat audit on our backend authentication endpoints.",
+      "should_trigger": false
+    }
+  ]
+}

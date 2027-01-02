@@ -4,64 +4,79 @@ description: >-
   End-to-end workflow to plan, capture, narrate, compose, and verify polished
   product demo videos for web and mobile apps. Combines AI scriptwriting and
   storyboard.json planning, Playwright automated UI capture (or OpenScreen/Recordly
-  manual capture), AI voiceover generation, and Remotion + FFmpeg assembly.
+  manual capture), local kokoro-onnx voiceovers, and Remotion + FFmpeg assembly.
   Use when the user asks to create a product demo, launch video, feature
   walkthrough, or automated screen-recorded promo video for an app.
+license: MIT
+compatibility: Node.js 18+, Python 3.9+ (kokoro-onnx, soundfile, numpy), Playwright, Remotion (optional @remotion/three, FFmpeg)
+metadata:
+  version: "1.3.0"
+  status: active
+  last_reviewed: "2027-01"
+  spec: "agentskills.io"
 ---
 
 # App Demo Video Pipeline
 
-Create studio-quality product demo videos by pairing **real app UI capture** (never AI-hallucinated UI) with **AI scripting, voiceover, programmatic motion, and automated assembly**.
+Create studio-quality product demo videos by pairing **real app UI capture** (never AI-hallucinated UI) with **AI scripting, local voiceover, programmatic motion, and automated assembly**.
+
+## Choose the Deliverable Format
+
+| Format | Length / FPS | Audio | Capture Mode | Best For |
+| :--- | :--- | :--- | :--- | :--- |
+| **Guided Walkthrough** *(default)* | 55–90s @ 30 fps | `kokoro-onnx` VO + optional BGM | Live Playwright `recordVideo` (`DSF: 1`) | Onboarding, role tours, feature explanations |
+| **Launch Film** | 20–25s @ 60 fps | Procedural BGM + SFX (no VO) | Static 2× Retina PNGs (`DSF: 2`) | Hero promos, landing pages, beat-driven cuts |
 
 ## Choose the Capture Mode
 
-1. **Automated Web Capture (Default for Web Apps):** Use Playwright to drive live user flows, inject smooth cursor/click effects, and export clean 1080p/4K clips. Best for reproducible demos that update as the UI evolves.
+1. **Automated Web Capture (Default for Web Apps):** Use Playwright to drive live user flows (`deviceScaleFactor: 1` for video; `deviceScaleFactor: 2` for static screenshots used in 3D mockups). Best for reproducible demos that update as the UI evolves.
 2. **Manual Polished Capture (Flutter / Mobile / Desktop):** Record flows manually using an open-source auto-zoom recorder (**OpenScreen**, **Recordly**, or **Capptivo**), then feed the exported clips into Step 4 for voiceover, branding, and assembly.
 
 ---
 
 ## Step 1: Inspect the App & Draft `storyboard.json`
 
-1. Read the project's routes, screens, and user guides (if present) to identify 3–4 high-impact user flows.
-2. Draft a tight **60–90 second** narrative arc:
-   - **Hook (0–10s):** Problem statement + product title card.
-   - **Walkthrough (10–65s):** 3–4 focused scenes showing real UI interactions (one clear action per scene).
-   - **Outcome & CTA (65–80s):** Key benefit + call to action.
-3. Write `storyboard.json` following [storyboard-schema.md](./references/storyboard-schema.md).
+1. Read the project's routes, screens, and user guides (if present) to identify 3–4 high-impact user flows (or 5–7 visual beats for a launch film).
+2. Draft a tight **55–90 second** narrative arc (Hook → 3–4 focused scenes → Outcome & CTA) or a **20–25 second** 60 fps launch beat sheet.
+3. Write `storyboard.json` following [storyboard-schema.md](./references/storyboard-schema.md). Include `ttsText` alongside `narration` whenever brand names or acronyms need phonetic hints for TTS, keeping real spelling in `narration` and `caption`.
 4. **Pause for user sign-off** on the script and scene list before generating audio or recording.
 
 ---
 
-## Step 2: Generate Voiceover & Measure Exact Timings
+## Step 2: Generate Voiceover / Audio & Measure Exact Timings
 
 Generate narration **before** finalizing scene durations so visuals never clip or rush speech:
 
-1. Generate one audio file per scene (`audio/scene-01.mp3`, etc.) using the user's preferred TTS (ElevenLabs, OpenAI TTS, Gemini TTS, or `edge-tts`).
-2. Measure each clip's exact duration with `ffprobe`:
+1. Generate one audio stem per scene (`audio/scene-01.wav`, etc.) using **`kokoro-onnx` + `soundfile`** (runs locally on CPU with no PyTorch or system `espeak-ng` required) or another preferred TTS (ElevenLabs, OpenAI TTS, Gemini TTS, `edge-tts`).
+2. Feed `scene.get("ttsText") or scene["narration"]` into TTS so captions stay cleanly spelled.
+3. Measure exact duration directly in Python (`len(samples) / sample_rate`), falling back to `ffprobe` for pre-recorded files:
    ```bash
-   ffprobe -v error -show_entries format=duration -of csv=p=0 audio/scene-01.mp3
+   ffprobe -v error -show_entries format=duration -of csv=p=0 audio/scene-01.wav
    ```
-3. Update each scene's `durationSec` in `storyboard.json` to `audioDuration + 0.8s` (breathing room for transitions).
+4. Store raw speech length in `audioDurationSec` and update `durationSec = round(audioDurationSec + 0.8, 2)` in `storyboard.json` (breathing room for transitions).
+5. **Procedural SFX/BGM (optional):** For zero-license launch-film audio with zero downloads, synthesize short UI cues (`pop.wav`, `click.wav`, `whoosh.wav`, `hit.wav`) and background music (`bgm.wav`) using `numpy` + `soundfile`.
 
 ---
 
-## Step 3: Capture UI Footage
+## Step 3: Capture UI Footage or 2× Retina Screenshots
 
-- **If Automated (Playwright):** Follow [playwright-capture.md](./references/playwright-capture.md) to run the local/staging app, smooth cursor movement, highlight clicks, and record each scene at `1920x1080` (or `1280x720` @ 2x DPR).
-- **If Manual:** Have the user record each scene in **OpenScreen** / **Recordly** / **Capptivo** and place clips in `recordings/scene-01.mp4`, etc.
+- **Live Video (Automated Playwright):** Follow [playwright-capture.md](./references/playwright-capture.md). Start a local Node `http` static server on `127.0.0.1:0`, inject `initDemoCursor`, and keep **`deviceScaleFactor: 1` with `viewport` matching `recordVideo.size`** to prevent partial-frame gray padding.
+- **Static Screenshots (Launch Film / 3D Textures):** Capture PNGs in a separate context with **`deviceScaleFactor: 2`** (no `recordVideo`) so UI textures in 3D mockups stay razor-sharp.
+- **Manual:** Have the user record each scene in **OpenScreen** / **Recordly** / **Capptivo** and place clips in `recordings/scene-01.mp4`, etc.
 - **Test Accounts & Synthetic Data Only:** Always use dedicated test accounts and made-up/synthetic data during capture—never record real user data, production credentials, API keys, or personal emails/phone numbers.
 
 ---
 
-## Step 4: Compose & Render (Remotion + FFmpeg)
+## Step 4: Compose & Render (Remotion + optional FFmpeg)
 
 Follow [remotion-ffmpeg.md](./references/remotion-ffmpeg.md) to:
-1. Wrap raw captures in a **Remotion** composition with gradient/brand background, rounded device frame, dynamic zoom/pan keyframes on click targets, intro/outro cards, and synced captions.
-2. Render the video track, then mix the per-scene voiceover stems + subtle background music (ducked to ~12% volume) via FFmpeg into `out/demo-final.mp4`.
+1. Stage logos, `audio/`, `sfx/`, `screens/`, and `recordings/` into `public/` so Remotion's `staticFile()` resolves them cleanly.
+2. Wrap raw captures in a **Remotion** composition (`<Sequence>` per scene, `<OffthreadVideo startFrom={Math.round(0.6 * fps)}>` to skip load flashes, dynamic zoom/pan keyframes, synced captions, and `<Audio>` per stem). For 3D tilting/rotating device mockups, apply the Three.js color-management fixes (`SRGBColorSpace`, `toneMapped={false}`, `anisotropy = 8`) in [remotion-ffmpeg.md](./references/remotion-ffmpeg.md).
+3. Render `out/demo-final.mp4` (pass `--gl=angle` or `--gl=swiftshader` when using `@remotion/three`; use `npm.cmd`/`npx.cmd` on Windows PowerShell if `.ps1` execution is disabled). Optionally mix ducked background music via FFmpeg.
 
 ---
 
-## Step 5: Verify the Output
+## Verification
 
 Always run these checks before presenting the final video:
 
@@ -69,8 +84,8 @@ Always run these checks before presenting the final video:
    ```bash
    ffprobe -v error -show_format -show_streams out/demo-final.mp4
    ```
-   Confirm `1920x1080`, `30` or `60` fps, `aac` audio stream present, and total duration matches `storyboard.json`.
-2. **Visual spot-check:** Extract 4–6 keyframes (`ffmpeg -i out/demo-final.mp4 -vf fps=1/15 out/thumb-%02d.png`) and inspect them with `read_file` to verify text legibility, framing, and caption placement.
+   Confirm `1920x1080`, `30` or `60` fps, `aac` audio stream present, and total duration matches `storyboard.json` or the launch beat sheet.
+2. **Visual spot-check:** Extract 4–6 keyframes (`ffmpeg -i out/demo-final.mp4 -vf fps=1/15 out/thumb-%02d.png`) or use `read_file` with `VideoOptions` (`ContentLayers: ["frames"]`, `FPS: 0.2`) to verify full-bleed framing (no gray padding), accurate sRGB UI colors on 3D screens, text legibility, and caption placement.
 
 ---
 

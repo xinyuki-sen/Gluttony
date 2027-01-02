@@ -1,28 +1,75 @@
 # Automated Playwright UI Capture
 
-Raw Playwright clicks teleport the cursor instantaneously, which looks unnatural in a demo video. Inject a visible cursor overlay, smooth cubic-bezier movement, and click ripples before recording.
+Raw Playwright clicks teleport the cursor instantaneously, which looks unnatural in a demo video. Serve the app locally, inject a visible cursor overlay, use stepped mouse moves, and separate video capture (`DSF: 1`) from Retina screenshot capture (`DSF: 2`).
 
-## 1. Browser Context Setup
+## 1. Browser Context Setup: Video (`DSF: 1`) vs Screenshots (`DSF: 2`)
 
-Record at crisp resolution with `recordVideo` enabled:
+Use **two separate modes** because Playwright's `recordVideo` struggles with `deviceScaleFactor > 1`, whereas static screenshots benefit from Retina sharpness:
+
+- **Live Video Capture (`recordVideo`):** Always keep `deviceScaleFactor: 1` and match `viewport` exactly to `recordVideo.size`. Mismatching them (e.g., `deviceScaleFactor: 1.5` or `2` with a scaled `recordVideo.size`) causes Playwright to render the page into only the top-left corner of the video with gray padding.
+- **2× Retina Static Screenshots (`page.screenshot`):** Use `deviceScaleFactor: 2` with no `recordVideo` option for razor-sharp UI textures in 3D device mockups and beat-driven launch films.
 
 ```javascript
-const context = await browser.newContext({
-  viewport: { width: 1280, height: 720 },
-  deviceScaleFactor: 1.5, // Crisp 1920x1080 equivalent
+// Mode A: Live video capture (1:1 native)
+const videoContext = await browser.newContext({
+  viewport: { width: 1920, height: 1080 }, // or mobile e.g. 390x844
+  deviceScaleFactor: 1,
   recordVideo: {
     dir: "recordings/",
     size: { width: 1920, height: 1080 }
   }
 });
+
+// Mode B: 2× Retina static screenshots (crisp textures for 3D stages)
+const shotContext = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+  deviceScaleFactor: 2 // outputs 780x1688 PNG
+});
 ```
 
-## 2. Smooth Cursor & Click Ripple Helper
+## 2. Zero-Dependency Local Static Server
+
+For local HTML or built web apps, serve the project root over `127.0.0.1` on an ephemeral port (`0`) so relative CSS, fonts, and assets load cleanly:
+
+```javascript
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".svg": "image/svg+xml",
+  ".json": "application/json",
+};
+
+function startStaticServer(rootDir) {
+  return new Promise((resolve) => {
+    const server = http.createServer((req, res) => {
+      const urlPath = (req.url || "/").split("?")[0];
+      const safePath = path.normalize(urlPath).replace(/^(\.\.[/\\])+/, "");
+      const filePath = path.join(rootDir, safePath === "/" ? "index.html" : safePath);
+      if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+        res.writeHead(404);
+        return res.end("Not found");
+      }
+      const ext = path.extname(filePath).toLowerCase();
+      res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
+      fs.createReadStream(filePath).pipe(res);
+    });
+    server.listen(0, "127.0.0.1", () => resolve({ server, port: server.address().port }));
+  });
+}
+```
+
+## 3. Smooth Cursor & Click Ripple Helper
 
 Inject this helper via `page.addInitScript(...)` so every navigation keeps the custom cursor:
 
 ```javascript
-// Inject a clean pointer + click-ripple element
 function initDemoCursor() {
   if (document.getElementById("__demo_cursor")) return;
   const cursor = document.createElement("div");
@@ -57,7 +104,7 @@ function initDemoCursor() {
 
 Use Playwright's `page.mouse.move(x, y, { steps: 25 })` to glide smoothly between elements, and `await page.waitForTimeout(400)` after key clicks so viewers can read the state change.
 
-## 3. Deterministic Frame-by-Frame Alternative (`product-film` style)
+## 4. Deterministic Frame-by-Frame Alternative (`product-film` style)
 
 For complex CSS/canvas animations where real-time recording drops frames, drive the app with a virtual clock (`window.seek(t)`) and capture PNG frames at 30/60 FPS, then encode with FFmpeg:
 

@@ -950,6 +950,24 @@
       });
     }
 
+    function demoteHeadings(md) {
+      let inFence = false;
+      return md
+        .split(/\r?\n/)
+        .map(line => {
+          if (/^\s*(?:```|~~~)/.test(line)) {
+            inFence = !inFence;
+            return line;
+          }
+          if (inFence) return line;
+          const m = line.match(/^(#{1,6})(\s)/);
+          if (!m) return line;
+          const level = Math.min(m[1].length + 3, 6);
+          return '#'.repeat(level) + line.slice(m[1].length);
+        })
+        .join('\n');
+    }
+
     function sanitizeEmbeddedBody(md, skillId) {
       let clean = stripFrontmatter(md);
       clean = stripSection(clean, 'When Not to Trigger');
@@ -957,6 +975,7 @@
       clean = stripSection(clean, 'Updating the Guidelines');
       clean = stripSection(clean, 'Attribution & License');
       clean = rewriteRelativeLinks(clean, skillId);
+      clean = demoteHeadings(clean);
       return clean.replace(/\n{3,}/g, '\n\n').trim();
     }
 
@@ -1028,7 +1047,9 @@ metadata:
 ### Phase 1: ${p1Id} (Mode: ${m1.mode})
 ${p1Body}
 
-> **Exit Gate (Phase 1 → Phase 2):** ${gateText}
+#### Exit Gate (Phase 1 → Phase 2)
+
+${gateText}
 
 ### Phase 2: ${p2Id} (Mode: ${m2.mode})
 ${p2Body}

@@ -1,5 +1,7 @@
 # Gluttony
 
+![Validate Skills](https://github.com/xinyuki-sen/Gluttony/actions/workflows/validate.yml/badge.svg)
+
 A curated collection of reusable AI agent skills (`SKILL.md`), organized by category, with validation, bundling, local multi-agent syncing, and an interactive registry + Skill Forge ([`index.html`](./index.html)).
 
 ## Skills

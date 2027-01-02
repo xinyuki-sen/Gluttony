@@ -73,6 +73,7 @@ Follow [remotion-ffmpeg.md](./references/remotion-ffmpeg.md) to:
 1. Stage logos, `audio/`, `sfx/`, `screens/`, and `recordings/` into `public/` so Remotion's `staticFile()` resolves them cleanly.
 2. Wrap raw captures in a **Remotion** composition (`<Sequence>` per scene, `<OffthreadVideo startFrom={Math.round(0.6 * fps)}>` to skip load flashes, dynamic zoom/pan keyframes, synced captions, and `<Audio>` per stem). For 3D tilting/rotating device mockups, apply the Three.js color-management fixes (`SRGBColorSpace`, `toneMapped={false}`, `anisotropy = 8`) in [remotion-ffmpeg.md](./references/remotion-ffmpeg.md).
 3. Render `out/demo-final.mp4` (pass `--gl=angle` or `--gl=swiftshader` when using `@remotion/three`; use `npm.cmd`/`npx.cmd` on Windows PowerShell if `.ps1` execution is disabled). Optionally mix ducked background music via FFmpeg.
+4. Before presenting, run the **De-AI-ify polish checklist** ([remotion-ffmpeg.md](./references/remotion-ffmpeg.md) §7): hairlines over heavy borders, Bezier travel arcs, synced `clipPath` reveals, 12–14-frame overlapping dissolves.
 
 ---
 
@@ -84,8 +85,10 @@ Always run these checks before presenting the final video:
    ```bash
    ffprobe -v error -show_format -show_streams out/demo-final.mp4
    ```
-   Confirm `1920x1080`, `30` or `60` fps, `aac` audio stream present, and total duration matches `storyboard.json` or the launch beat sheet.
-2. **Visual spot-check:** Extract 4–6 keyframes (`ffmpeg -i out/demo-final.mp4 -vf fps=1/15 out/thumb-%02d.png`) or use `read_file` with `VideoOptions` (`ContentLayers: ["frames"]`, `FPS: 0.2`) to verify full-bleed framing (no gray padding), accurate sRGB UI colors on 3D screens, text legibility, and caption placement.
+   Confirm `1920x1080`, `30` or `60` fps, `aac` audio stream present, and total duration matches `storyboard.json` or the launch beat sheet. If `ffprobe` isn't in `PATH` (common on Windows without a system FFmpeg install), use Remotion's bundled binary at `node_modules/@remotion/compositor-*/ffprobe.exe`.
+2. **Visual spot-check:** Extract 4–6 keyframes (`ffmpeg -i out/demo-final.mp4 -vf fps=1/15 out/thumb-%02d.png`) or use `read_file` with `VideoOptions` (`ContentLayers: ["frames"]`, `FPS: 0.2`) for a full-timeline pass to verify full-bleed framing (no gray padding), accurate sRGB UI colors on 3D screens, text legibility, and caption placement.
+3. **Transition-seam check:** Re-inspect 2–4 second windows around every scene cut at `FPS: 2–4` (`ContentLayers: ["frames"]`) — a 0.2 fps pass misses 10-frame overlaps and sub-0.3s blinks at seams.
+4. **Audio check:** Inspect the muxed MP4 with `ContentLayers: ["audio"]` — not standalone stems — to confirm VO/BGM balance, SFX placement, music-drop alignment, and a clean fade-out with no abrupt end cut.
 
 ---
 

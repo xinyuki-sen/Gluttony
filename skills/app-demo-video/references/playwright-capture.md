@@ -2,7 +2,24 @@
 
 Raw Playwright clicks teleport the cursor instantaneously, which looks unnatural in a demo video. Serve the app locally, inject a visible cursor overlay, use stepped mouse moves, and separate video capture (`DSF: 1`) from Retina screenshot capture (`DSF: 2`).
 
-## 1. Browser Context Setup: Video (`DSF: 1`) vs Screenshots (`DSF: 2`)
+## 1. Pre-Capture: Verify Web Fonts & Icon Fonts
+
+Before recording or screenshotting, confirm the app's web fonts and icon fonts actually loaded. Offline or blocked network access renders Material Symbols (or any icon ligature font) as raw ligature text (`tune`, `expand_more`, `menu`) baked into every frame:
+
+```javascript
+await page.goto(url, { waitUntil: "networkidle" });
+const fontsReady = await page.evaluate(async () => {
+  await document.fonts.ready;
+  return document.fonts.check('24px "Material Symbols Outlined"');
+});
+if (!fontsReady) {
+  throw new Error("Icon font failed to load — capture would bake in ligature text");
+}
+```
+
+Allow network access in the capture context (or self-host/bundle the font files) so fonts resolve, and re-verify before the first `page.screenshot()` / `recordVideo` frame.
+
+## 2. Browser Context Setup: Video (`DSF: 1`) vs Screenshots (`DSF: 2`)
 
 Use **two separate modes** because Playwright's `recordVideo` struggles with `deviceScaleFactor > 1`, whereas static screenshots benefit from Retina sharpness:
 
@@ -27,7 +44,7 @@ const shotContext = await browser.newContext({
 });
 ```
 
-## 2. Zero-Dependency Local Static Server
+## 3. Zero-Dependency Local Static Server
 
 For local HTML or built web apps, serve the project root over `127.0.0.1` on an ephemeral port (`0`) so relative CSS, fonts, and assets load cleanly:
 
@@ -65,7 +82,7 @@ function startStaticServer(rootDir) {
 }
 ```
 
-## 3. Smooth Cursor & Click Ripple Helper
+## 4. Smooth Cursor & Click Ripple Helper
 
 Inject this helper via `page.addInitScript(...)` so every navigation keeps the custom cursor:
 
@@ -104,7 +121,7 @@ function initDemoCursor() {
 
 Use Playwright's `page.mouse.move(x, y, { steps: 25 })` to glide smoothly between elements, and `await page.waitForTimeout(400)` after key clicks so viewers can read the state change.
 
-## 4. Deterministic Frame-by-Frame Alternative (`product-film` style)
+## 5. Deterministic Frame-by-Frame Alternative (`product-film` style)
 
 For complex CSS/canvas animations where real-time recording drops frames, drive the app with a virtual clock (`window.seek(t)`) and capture PNG frames at 30/60 FPS, then encode with FFmpeg:
 

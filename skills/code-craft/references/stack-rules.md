@@ -23,6 +23,9 @@ always wins over this file.
 - Async: no floating promises — `await` or explicitly handle; no `async`
   without `await` unless required by an API signature.
 - Plain JS files: JSDoc on public exports when no types exist.
+- Ambient `.d.ts` JSX shims (e.g., `r3f.d.ts` for `@react-three/fiber`): add
+  `{ ignores: ["**/*.d.ts"] }` to `eslint.config.mjs` so
+  `@typescript-eslint/no-empty-object-type` doesn't fail lint on shim files.
 
 ## HTML / CSS
 
@@ -31,8 +34,9 @@ always wins over this file.
 - Accessibility floor: labels for inputs, alt text, visible focus styles,
   contrast ≥ 4.5:1 (full audit → `web-design-guidelines`).
 - CSS file order: custom properties → base → layout → component → utility.
-- No inline styles; no ID selectors for styling; variables for repeated values
-  (colors, spacing, radii).
+- No inline styles (frame-interpolated animation code excepted — see SKILL.md);
+  no ID selectors for styling; variables for repeated values (colors, spacing,
+  radii).
 
 ## Rust
 

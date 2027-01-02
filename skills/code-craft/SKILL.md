@@ -58,9 +58,12 @@ duplication, and verified by real tooling — never a blind rewrite.
   Python — no bare `except:`, catch the specific exception; Rust — no `unwrap()`
   in library code paths (use `Result`/`?`; `expect()` only with a reason string;
   tests excepted).
-- HTML/CSS — semantic elements over `<div>` soup; no inline `style=` attributes;
-  classes over ID selectors for styling; no `!important` unless overriding
-  third-party CSS.
+- HTML/CSS — semantic elements over `<div>` soup; classes over ID selectors for
+  styling; no `!important` unless overriding third-party CSS. No inline `style=`
+  attributes in standard markup — **exception:** frame-interpolated animation code
+  (e.g., Remotion compositions) where `transform`/`opacity`/`width` are computed
+  per frame; there, extract repeated *static* style objects into constants or
+  components instead.
 - Comments explain WHY, never restate WHAT. No banner-comment noise
   (`// ====== Section ======`) unless the file genuinely needs wayfinding.
 

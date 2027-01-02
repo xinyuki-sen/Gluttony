@@ -93,6 +93,7 @@ credits.
 - App UI product demos or screen-captured promo videos → route to `app-demo-video`.
 - Remotion composition rendering/export → route to `remotion-render`.
 - Pure 2D AI video with no Blender 3D reference stage.
+- No Blender installed locally and the goal is a 3D app/device showcase (not character or world blocking) → use `@remotion/three` with beveled `ExtrudeGeometry` + `shadowMaterial` instead (see `app-demo-video`'s remotion-ffmpeg.md §4).
 - Code structure/review tasks → route to `code-craft`.
 
 ## References

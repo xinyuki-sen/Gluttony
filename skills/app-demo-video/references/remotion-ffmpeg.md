@@ -73,3 +73,12 @@ If you already have polished clips from **OpenScreen** or **Recordly**, concaten
 # files.txt contains: file 'recordings/scene-01.mp4' (one per line)
 ffmpeg -f concat -safe 0 -i files.txt -c copy out/demo-visual.mp4
 ```
+
+## 7. De-AI-ify Motion Graphics (Anti-Slop Polish Checklist)
+
+Generic "AI motion" tells come from default styling habits. Before calling any composition finished, verify:
+
+- **Hairlines over heavy borders:** prefer `1px` hairline dividers and layered soft shadows (tight `0 1px 2px` + wide `0 8px 24px` at low alpha) over `4px` borders or neon glows.
+- **Bezier travel arcs:** moving elements (orbs, icons, highlighters) follow Bezier loop arcs that bow at the outer edge; perfect circles and straight-line paths read as synthetic.
+- **Synced text reveals:** when text rides a circular path (`<textPath>`), sync the `<clipPath>` to the orb's `x` so the reveal tracks the motion instead of lagging or leading it.
+- **Overlapped cross-dissolves:** transition scenes with `12–14`-frame overlapping opacity dissolves (`interpolate()` pairs); hard cuts and 4–6-frame fades read as template transitions.

@@ -479,7 +479,8 @@
         slug: 'verified-ui',
         title: 'Verified UI',
         score: 96,
-        summary: 'Build ergonomic UI flows in Phase 1, then audit accessibility & Web Interface Guidelines in Phase 2.'
+        summary: 'Build ergonomic UI flows in Phase 1, then audit accessibility & Web Interface Guidelines in Phase 2.',
+        triggerIntent: 'Use when designing or building a UI flow and running an accessibility and Web Interface Guidelines audit on the result. For a single isolated task, use the individual skill directly.'
       },
       {
         pair: ['uxpeak-frontend-design', 'app-demo-video'],
@@ -927,8 +928,40 @@
       return (md || '').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n*/, '').trim();
     }
 
-    function compactBody(md) {
-      const body = stripFrontmatter(md);
+    const VENDORED_CREDITS = {
+      'web-design-guidelines': 'Vercel Labs (`vercel-labs/agent-skills`)',
+      'remotion-render': 'Remotion (`remotion-dev/skills`)'
+    };
+
+    function stripSection(md, headingTitle) {
+      const escaped = headingTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`(?:^|\\n)---\\s*\\n+## ${escaped}[\\s\\S]*?(?=\\n## |\\s*$)|(?:^|\\n)## ${escaped}[\\s\\S]*?(?=\\n## |\\s*$)`, 'gi');
+      return md.replace(re, '').trim();
+    }
+
+    function rewriteRelativeLinks(md, skillId) {
+      const base = `https://github.com/${REPO_OWNER}/${REPO_NAME}/blob/${REPO_BRANCH}/skills`;
+      return md.replace(/\[([^\]]+)\]\(((?:\.\.?\/|references\/|scripts\/|assets\/)[^)#\s]+(?:#[^)\s]*)?)\)/g, (_, label, rel) => {
+        if (rel.startsWith('../')) {
+          return `[${label}](${base}/${rel.slice(3)})`;
+        }
+        const clean = rel.replace(/^\.\//, '');
+        return `[${label}](${base}/${skillId}/${clean})`;
+      });
+    }
+
+    function sanitizeEmbeddedBody(md, skillId) {
+      let clean = stripFrontmatter(md);
+      clean = stripSection(clean, 'When Not to Trigger');
+      clean = stripSection(clean, 'Companion Skills & Credits');
+      clean = stripSection(clean, 'Updating the Guidelines');
+      clean = stripSection(clean, 'Attribution & License');
+      clean = rewriteRelativeLinks(clean, skillId);
+      return clean.replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    function compactBody(md, skillId) {
+      const body = sanitizeEmbeddedBody(md, skillId);
       const lines = body.split(/\r?\n/).filter(line => {
         const t = line.trim();
         if (!t || t.startsWith('```')) return false;
@@ -945,21 +978,36 @@
       const m1 = getForgeMeta(p1Id);
       const m2 = getForgeMeta(p2Id);
       const slug = state.slug || `${p1Id}-fused`;
+      const fusedDate = new Date().toISOString().slice(0, 10);
+      const sourceSnapshot = `${p1Id}@${p1.lines}L, ${p2Id}@${p2.lines}L (${REPO_BRANCH})`;
 
-      const p1Body = forgeCompact ? compactBody(p1.rawMd) : stripFrontmatter(p1.rawMd);
-      const p2Body = forgeCompact ? compactBody(p2.rawMd) : stripFrontmatter(p2.rawMd);
+      const p1Body = forgeCompact ? compactBody(p1.rawMd, p1Id) : sanitizeEmbeddedBody(p1.rawMd, p1Id);
+      const p2Body = forgeCompact ? compactBody(p2.rawMd, p2Id) : sanitizeEmbeddedBody(p2.rawMd, p2Id);
       const gateText = m1.mode === 'write' && m2.mode === 'read-only'
         ? 'Freeze all code edits before entering Phase 2. Phase 2 must stay read-only unless fixes are explicitly approved.'
         : 'Complete Phase 1 deliverables and verify invariants before starting Phase 2.';
 
+      const intentDesc = state.recipe && state.recipe.triggerIntent
+        ? state.recipe.triggerIntent
+        : `${state.recipe ? state.recipe.summary : `Sequential workflow combining ${p1Id} and ${p2Id}.`} Use when a task requires both phases in one run; for a single isolated task, use the individual skill directly.`;
+
+      const credits = [p1Id, p2Id].map(id => {
+        const upstream = VENDORED_CREDITS[id];
+        const url = `https://github.com/${REPO_OWNER}/${REPO_NAME}/blob/${REPO_BRANCH}/skills/${id}/SKILL.md`;
+        return upstream
+          ? `- **\`${id}\`** ([source](${url})) — Vendored upstream content attributed to ${upstream}.`
+          : `- **\`${id}\`** ([source](${url}))`;
+      }).join('\n');
+
       return `---
 name: ${slug}
 description: >-
-  ${state.recipe ? state.recipe.summary : `Sequential workflow combining ${p1Id} and ${p2Id}.`}
-  Triggers for ${p1Id} and ${p2Id} tasks.
+  ${intentDesc}
 metadata:
   version: "1.0.0"
   fused_from: "${p1Id}, ${p2Id}"
+  fused_at: "${fusedDate}"
+  source_snapshot: "${sourceSnapshot}"
   spec: "vishnu/fusion-spec"
   compact_mode: "${forgeCompact ? 'true' : 'false'}"
 ---
@@ -993,7 +1041,11 @@ ${p2Body}
 - Present one consolidated summary without mixing conflicting report formats.
 
 ## When Not to Trigger
-- Do not use this fused skill when only a single isolated task from \`${p1Id}\` or \`${p2Id}\` is requested.`;
+- Do not use this fused skill when only a single isolated task from \`${p1Id}\` or \`${p2Id}\` is requested.
+
+## Attribution & Sources
+${credits}
+> **Staleness Marker:** Embedded snapshot fused on \`${fusedDate}\` from \`${sourceSnapshot}\` in \`${REPO_OWNER}/${REPO_NAME}\`. Re-fuse if upstream skills change.`;
     }
 
     function toggleForgeMode() {

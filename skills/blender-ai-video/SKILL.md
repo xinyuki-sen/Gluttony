@@ -22,6 +22,7 @@ credits.
 
 ## Steps
 
+0. **Check local Blender first:** Run `Get-Command blender -ErrorAction SilentlyContinue` (and check `C:\Program Files\Blender Foundation` on Windows). If absent and the goal is a 3D app/device showcase, fail fast to `@remotion/three` (see "When Not to Trigger").
 1. **Block low-poly first:** Build barebones low-poly geometry in Blender
    (never dense foliage/props) for AI reference scenes — dense scenes generate
    slowly and crash generators. The AI model renders fine surface detail from
@@ -93,7 +94,7 @@ credits.
 - App UI product demos or screen-captured promo videos → route to `app-demo-video`.
 - Remotion composition rendering/export → route to `remotion-render`.
 - Pure 2D AI video with no Blender 3D reference stage.
-- No Blender installed locally and the goal is a 3D app/device showcase (not character or world blocking) → use `@remotion/three` with beveled `ExtrudeGeometry` + `shadowMaterial` instead (see `app-demo-video`'s remotion-ffmpeg.md §4).
+- No Blender installed locally and the goal is a 3D app/device showcase (not character or world blocking) → use `@remotion/three` with beveled `ExtrudeGeometry` phones, curved `CylinderGeometry` glass carousels, and `shadowMaterial` instead (see `app-demo-video`'s remotion-ffmpeg.md §4).
 - Code structure/review tasks → route to `code-craft`.
 
 ## References

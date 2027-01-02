@@ -405,10 +405,24 @@
         summary: 'Export Remotion compositions as video, audio, or still frames with input props, license keys, and OpenTimelineIO.',
         nodePos: { x: 868, y: 334, w: 264, h: 118 },
         fallbackMd: `---\nname: remotion-render\ndescription: Export as video, audio or still (Remotion).\n---\n\nCompanion rendering skill for app-demo-video covering npx remotion render, stills, and OpenTimelineIO.`
+      },
+      'code-craft': {
+        category: 'Meta',
+        lines: 148,
+        summary: 'Reviews, restructures, and rewrites code into clean, optimized, non-AI-slop form across Python, JavaScript, TypeScript, HTML, CSS, and Rust.',
+        nodePos: { x: 48, y: 370, w: 264, h: 118 },
+        fallbackMd: `---\nname: code-craft\ndescription: Review, restructure, and rewrite code into clean, optimized, non-AI-slop form.\n---\n\nCovers Python, JavaScript, TypeScript, HTML, CSS, and Rust. Eliminates god files, duplicated logic, inconsistent naming, and dead code.`
+      },
+      'blender-ai-video': {
+        category: 'Media',
+        lines: 112,
+        summary: 'Builds Blender-assisted AI video workflows: low-poly 3D blocking as camera and motion references for AI video generators, FBX asset recovery, image-sequence rendering, and VSE assembly.',
+        nodePos: { x: 868, y: 462, w: 264, h: 118 },
+        fallbackMd: `---\nname: blender-ai-video\ndescription: Blender-assisted AI video workflows with 3D blocking, camera keyframing, and VSE assembly.\n---\n\nLow-poly blocking as camera/motion references for AI video generators, FBX asset recovery, image-sequence rendering, and VSE assembly.`
       }
     };
 
-    const CONNECTIONS = [
+    let CONNECTIONS = [
       { from: 'vishnu', to: 'uxpeak-frontend-design', label: 'validates spec' },
       { from: 'vishnu', to: 'appsec-threat-audit', label: 'validates spec' },
       { from: 'vishnu', to: 'app-demo-video', label: 'validates budget', dashed: true },
@@ -416,7 +430,12 @@
       { from: 'uxpeak-frontend-design', to: 'appsec-threat-audit', label: 'UI flows audited' },
       { from: 'uxpeak-frontend-design', to: 'app-demo-video', label: 'UI captured' },
       { from: 'appsec-threat-audit', to: 'app-demo-video', label: 'verifies safety' },
-      { from: 'app-demo-video', to: 'remotion-render', label: 'renders video' }
+      { from: 'app-demo-video', to: 'remotion-render', label: 'renders video' },
+      { from: 'vishnu', to: 'code-craft', label: 'validates spec' },
+      { from: 'code-craft', to: 'appsec-threat-audit', label: 'audits refactors' },
+      { from: 'uxpeak-frontend-design', to: 'code-craft', label: 'implements UI' },
+      { from: 'vishnu', to: 'blender-ai-video', label: 'validates spec' },
+      { from: 'blender-ai-video', to: 'remotion-render', label: 'renders video' }
     ];
 
     let currentView = 'list';
@@ -463,6 +482,16 @@
         mode: 'render',
         invariant: 'Deterministic media export via npx remotion render / still',
         output: 'Final MP4/audio/still export'
+      },
+      'code-craft': {
+        mode: 'write',
+        invariant: 'Clean, optimized, non-AI-slop output; no god files or dead code',
+        output: 'Refactored, production-ready code'
+      },
+      'blender-ai-video': {
+        mode: 'render',
+        invariant: 'Blender scene stays low-poly; synthetic/test assets only',
+        output: '3D blocking, camera data, and rendered image sequences'
       }
     };
 
@@ -509,6 +538,41 @@
         title: 'Safe Capture Audit',
         score: 95,
         summary: 'Verify no secrets/PII exposure in Phase 1 before running Playwright UI capture in Phase 2.'
+      },
+      {
+        pair: ['vishnu', 'code-craft'],
+        slug: 'spec-crafted-code',
+        title: 'Spec-Crafted Code',
+        score: 94,
+        summary: 'Apply agentskills.io v1 spec guardrails while refactoring code to clean, optimized form.'
+      },
+      {
+        pair: ['uxpeak-frontend-design', 'code-craft'],
+        slug: 'crafted-ui',
+        title: 'Crafted UI',
+        score: 93,
+        summary: 'Build ergonomic UI flows in Phase 1, then refactor the underlying code to clean, optimized form in Phase 2.'
+      },
+      {
+        pair: ['code-craft', 'appsec-threat-audit'],
+        slug: 'secure-refactor',
+        title: 'Secure Refactor',
+        score: 92,
+        summary: 'Refactor code to clean form in Phase 1, then run a read-only AppSec audit on the result in Phase 2.'
+      },
+      {
+        pair: ['vishnu', 'blender-ai-video'],
+        slug: 'spec-video',
+        title: 'Spec-Backed Video',
+        score: 90,
+        summary: 'Validate Blender AI video workflow against agentskills.io v1 spec before rendering.'
+      },
+      {
+        pair: ['blender-ai-video', 'remotion-render'],
+        slug: 'blender-to-video',
+        title: 'Blender-to-Video Pipeline',
+        score: 91,
+        summary: 'Build 3D blocking and camera data in Blender in Phase 1, then export final video/audio/stills with Remotion in Phase 2.'
       }
     ];
     let skills = Object.entries(SKILL_CATALOG).map(([id, meta]) => ({
@@ -572,6 +636,21 @@
 
         if (next.length) {
           skills = next;
+
+          // Auto-edge fallback: any newly discovered skill gets a vishnu → <skill>
+          // (validates spec) edge so it never floats disconnected or forges blocked.
+          const connectedIds = new Set();
+          CONNECTIONS.forEach(c => {
+            connectedIds.add(c.from);
+            connectedIds.add(c.to);
+          });
+          for (const s of next) {
+            if (s.id !== 'vishnu' && !connectedIds.has(s.id)) {
+              CONNECTIONS.push({ from: 'vishnu', to: s.id, label: 'validates spec' });
+              connectedIds.add(s.id);
+            }
+          }
+
           if (!skills.some(s => s.id === selectedId)) selectedId = skills[0].id;
           syncText.textContent = `Synced · main (${skills.length})`;
           syncDot.className = 'inline-block w-1.5 h-1.5 rounded-full bg-emeraldDot';

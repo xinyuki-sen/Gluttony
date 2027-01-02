@@ -1,6 +1,6 @@
 # Gluttony
 
-A curated collection of reusable AI agent skills (`SKILL.md`), organized by category, with validation, bundling, and local multi-agent syncing.
+A curated collection of reusable AI agent skills (`SKILL.md`), organized by category, with validation, bundling, local multi-agent syncing, and an interactive registry + Skill Forge ([`index.html`](./index.html)).
 
 ## Skills
 
@@ -9,9 +9,10 @@ A curated collection of reusable AI agent skills (`SKILL.md`), organized by cate
 | :--- | :--- | :--- |
 | [`vishnu`](./skills/vishnu/SKILL.md) | Original | Create, refactor, audit, and benchmark AI agent skills (`SKILL.md`) following the `agentskills.io` v1 spec. |
 
-### Security
+### Code Quality & Security
 | Skill | Source | Purpose |
 | :--- | :--- | :--- |
+| [`code-craft`](./skills/code-craft/SKILL.md) | Original | Review, restructure, and rewrite code into clean, optimized, non-AI-slop form across Python, JavaScript, TypeScript, HTML, CSS, and Rust. |
 | [`appsec-threat-audit`](./skills/appsec-threat-audit/SKILL.md) | Original | Evidence-grounded application security, threat modeling, and adversarial verification across frontend, backend/database, SSRF, dependencies, and auth/RLS/Firebase rules. |
 
 ### Design & UI
@@ -24,6 +25,7 @@ A curated collection of reusable AI agent skills (`SKILL.md`), organized by cate
 | Skill | Source | Purpose |
 | :--- | :--- | :--- |
 | [`app-demo-video`](./skills/app-demo-video/SKILL.md) | Original | End-to-end product demo video pipeline pairing real UI capture (Playwright or manual, test data only) with AI scripting, voiceover, and Remotion + FFmpeg assembly. |
+| [`blender-ai-video`](./skills/blender-ai-video/SKILL.md) | Original | Blender-assisted AI video workflows: low-poly 3D blocking as camera/motion references, smooth camera keyframing, FBX asset recovery, image-sequence rendering, and VSE assembly. |
 | [`remotion-render`](./skills/remotion-render/SKILL.md) | Vendored ([`remotion-dev/skills`](https://github.com/remotion-dev/skills)) | Remotion CLI rendering guide for exporting compositions as video, audio, still frames, or OpenTimelineIO timelines. |
 
 ## Tooling
@@ -47,5 +49,5 @@ Each skill lives under `skills/<skill-name>/SKILL.md` for direct discovery by ag
 
 ## Licensing
 
-- **Original skills** (`vishnu`, `appsec-threat-audit`, `uxpeak-frontend-design`, `app-demo-video`) and repo tooling: **MIT** (see [`LICENSE`](./LICENSE)).
+- **Original skills** (`vishnu`, `code-craft`, `appsec-threat-audit`, `uxpeak-frontend-design`, `app-demo-video`, `blender-ai-video`) and repo tooling: **MIT** (see [`LICENSE`](./LICENSE)).
 - **Vendored skills** (`web-design-guidelines`, `remotion-render`): retain their respective upstream licenses and attribution — see each skill folder's `LICENSE.md` and `CREDITS.md`.

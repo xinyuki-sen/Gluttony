@@ -3,8 +3,8 @@
 ## 1. Trigger Evaluation (`eval_set.json`)
 
 To prevent **under-triggering** (agent misses the skill) and **over-triggering**
-(agent activates the skill on unrelated tasks), maintain a lightweight
-`eval_set.json` inside `references/` for high-frequency skills:
+(agent activates the skill on unrelated tasks), every non-vendored skill
+maintains a lightweight `eval_set.json` inside `references/`:
 
 ```json
 {
@@ -53,5 +53,5 @@ errors fail with exit `1`.
 - **Content checks (non-vendored skills only):**
   - **Generic-phrase lint (`WARN`):** Flags filler phrases in the `SKILL.md` body (e.g., *"write clean code"*, *"follow best practices"*). Frontmatter `description` is excluded.
   - **Required sections (`ERROR`):** Body must include a non-trigger boundary section (`## When Not to Trigger` / `Should-Not-Trigger`) and a verification section (`Verification` / `Validate` / `Checklist`).
-  - **Trigger eval set (`WARN` in `validate_skill.py`):** Checks for `references/eval_set.json` with ≥ 3 positive and ≥ 3 negative cases. Missing `eval_set.json` is a warning in `validate_skill.py` (grandfathered for existing skills) and enforced as an error for new skills by `scripts/repo-checks.py`.
+  - **Trigger eval set (`ERROR`):** Checks for `references/eval_set.json` with ≥ 3 positive and ≥ 3 negative cases. Missing or malformed `eval_set.json` is an error in both `validate_skill.py` and `scripts/repo-checks.py` (uniform policy — the grandfathered exemption list is empty; see `docs/skill-gate.md`).
 - **Vendored exemption:** Skills with a `CREDITS.md` file in their folder or `metadata.vendored: true` in frontmatter are automatically exempt from content checks so upstream files never need to diverge.

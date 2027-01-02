@@ -1,0 +1,37 @@
+{
+  "skill": "uxpeak-frontend-design",
+  "cases": [
+    {
+      "prompt": "Design a 4-screen mobile onboarding flow for my expense-tracking app.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "This checkout form feels clunky — review field grouping, validation timing, and error states.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Build an empty state for the dashboard that gives the user a next step instead of a dead end.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Review my app's thumb-zone ergonomics — where should the primary CTA sit for one-handed mobile use?",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Check my Firebase auth rules for vulnerabilities.",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Do a line-by-line accessibility audit of this component's focus states and ARIA attributes.",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Record a demo video of my app's checkout flow.",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Why is my payment endpoint returning 500 errors?",
+      "should_trigger": false
+    }
+  ]
+}

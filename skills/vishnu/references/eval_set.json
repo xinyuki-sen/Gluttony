@@ -1,0 +1,37 @@
+{
+  "skill": "vishnu",
+  "cases": [
+    {
+      "prompt": "Help me write a SKILL.md that encodes our team's API design conventions.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "This skill never triggers — can you audit its description and fix the trigger boundaries?",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Refactor this 400-line SKILL.md to fit the agentskills.io spec and get it under 200 lines.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "How do I build trigger eval sets and validate a skill across Claude Code, Codex, and Cursor?",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Audit my Next.js app for security vulnerabilities and RLS gaps.",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Write a Python script that scrapes product prices from a website.",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Refactor this TypeScript module into smaller files.",
+      "should_trigger": false
+    },
+    {
+      "prompt": "What is MCP and how do I connect my agent to a database?",
+      "should_trigger": false
+    }
+  ]
+}

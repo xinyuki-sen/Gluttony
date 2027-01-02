@@ -1,0 +1,37 @@
+{
+  "skill": "appsec-threat-audit",
+  "cases": [
+    {
+      "prompt": "Audit my Supabase + Next.js app for security holes — auth, RLS policies, API routes.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Threat-model this payment flow: map the trust boundaries and find IDOR risks.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Review my Firestore rules — can User B read or edit User A's records?",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Plan a multi-user adversarial test to verify my row-level security actually blocks cross-tenant access.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Does package X have any known CVEs? Just a quick check.",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Fix this ESLint error and bump the lodash version in package.json.",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Review my landing page's visual hierarchy and color contrast.",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Run a live penetration test against my production server.",
+      "should_trigger": false
+    }
+  ]
+}

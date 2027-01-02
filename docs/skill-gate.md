@@ -35,11 +35,13 @@ All **6** tests must pass before a new skill is committed:
 
 ---
 
-## Graduated `eval_set.json` Policy
+## `eval_set.json` Policy (Uniform — No Exemptions)
 
-- **New skills (hard requirement):** Every new non-vendored skill must include `references/eval_set.json` with `>= 3` positive (`"should_trigger": true`) and `>= 3` negative (`"should_trigger": false`) cases. `scripts/repo-checks.py` fails CI (`ERROR`) if it is missing.
-- **Grandfathered skills (warning only):** The 4 original non-vendored skills (`vishnu`, `appsec-threat-audit`, `uxpeak-frontend-design`, `app-demo-video`) are grandfathered in `scripts/repo-checks.py` (`GRANDFATHERED_NO_EVAL`) so `validate_skill.py` emits a `WARN` without blocking CI. This list should shrink over time as eval sets are authored for each skill.
-- **Vendored skills:** Skills with `CREDITS.md` or `metadata.vendored: true` are exempt.
+Every non-vendored skill must include `references/eval_set.json` with **≥ 3** positive (`"should_trigger": true`) and **≥ 3** negative (`"should_trigger": false`) trigger cases. Both `validate_skill.py` and `scripts/repo-checks.py` fail (`ERROR`) when it is missing or malformed.
+
+- **Negative cases are the valuable ones:** model each one on a prompt that belongs to a *sibling skill* (routing), not just an unrelated request — they document the skill's boundaries in machine-checkable form.
+- **Vendored skills** (with `CREDITS.md` or `metadata.vendored: true`) are exempt.
+- The former `GRANDFATHERED_NO_EVAL` list is **empty** (all original skills authored eval sets in Jan 2027); the mechanism remains in `repo-checks.py` for rare future grace periods.
 
 ---
 

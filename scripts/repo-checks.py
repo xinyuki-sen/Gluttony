@@ -32,14 +32,10 @@ CLUSTER_MAP: dict[str, str] = {
     "blender-ai-video": "communicate",
 }
 
-# Existing non-vendored skills grandfathered for missing references/eval_set.json
-# (warning-only in validate_skill.py). Shrink this set as eval_set.json files are added.
-GRANDFATHERED_NO_EVAL: set[str] = {
-    "vishnu",
-    "appsec-threat-audit",
-    "uxpeak-frontend-design",
-    "app-demo-video",
-}
+# Grace list for missing references/eval_set.json (warning instead of error).
+# Empty as of Jan 2027: every non-vendored skill now ships an eval set.
+# The mechanism remains for rare future grace periods.
+GRANDFATHERED_NO_EVAL: set[str] = set()
 
 
 def parse_frontmatter(raw: str) -> dict[str, str]:

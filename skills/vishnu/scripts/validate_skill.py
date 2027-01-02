@@ -162,8 +162,8 @@ def validate_skill(skill_dir: Path) -> tuple[list[str], list[str]]:
 
         eval_path = skill_dir / "references" / "eval_set.json"
         if not eval_path.is_file():
-            warnings.append(
-                "Missing references/eval_set.json (recommended: >= 3 positive and >= 3 negative trigger cases)."
+            errors.append(
+                "Missing required references/eval_set.json (>= 3 positive and >= 3 negative trigger cases; see docs/skill-gate.md)."
             )
         else:
             try:
